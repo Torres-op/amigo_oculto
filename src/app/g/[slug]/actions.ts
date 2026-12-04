@@ -1,0 +1,424 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { sendEmail } from "@/lib/email";
+import { accessCodeEmail } from "@/lib/email-templates";
+import { createOtp, discardOtps, verifyOtp } from "@/lib/otp";
+import {
+  completeClaim,
+  findClaimedParticipantByEmail,
+  findGroupBySlug,
+  findParticipantInGroup,
+  isEmailUsedByAnotherParticipant,
+  releaseReservation,
+  reserveParticipant,
+  type PublicGroup,
+} from "@/lib/participants";
+import {
+  clearPendingVerification,
+  createSession,
+  readPendingVerification,
+  setPendingVerification,
+  type PendingVerification,
+} from "@/lib/session";
+import { publicGroupPath } from "@/lib/url";
+import { emailSchema, otpCodeSchema } from "@/lib/validation";
+
+export type EntryFormState =
+  | { status: "idle" }
+  | { status: "error"; message: string }
+  | { status: "success"; message: string };
+
+const RETURN_CODE_MESSAGE =
+  "Se esse e-mail estiver cadastrado neste grupo, enviamos um código. Você pode pedir um novo a cada minuto.";
+const EMAIL_FAILURE_MESSAGE =
+  "Não conseguimos enviar o e-mail agora. Tente novamente em instantes.";
+const NAME_TAKEN_MESSAGE =
+  "Esse nome acabou de ser escolhido por outra pessoa.";
+const UNEXPECTED_ERROR_MESSAGE =
+  "Algo deu errado. Tente novamente em instantes.";
+
+function readText(formData: FormData, key: string): string {
+  const value = formData.get(key);
+
+  return typeof value === "string" ? value : "";
+}
+
+function error(message: string): EntryFormState {
+  return { status: "error", message };
+}
+
+function rateLimitMessage(seconds: number): string {
+  return `Aguarde ${seconds} ${seconds === 1 ? "segundo" : "segundos"} para pedir um novo código.`;
+}
+
+async function sendAccessCode(
+  group: PublicGroup,
+  participantName: string,
+  email: string,
+  code: string,
+): Promise<boolean> {
+  try {
+    await sendEmail(
+      accessCodeEmail({
+        to: email,
+        groupName: group.name,
+        participantName,
+        code,
+      }),
+    );
+    return true;
+  } catch (sendError) {
+    console.error("Failed to send access code", sendError);
+    return false;
+  }
+}
+
+async function loadPendingForGroup(
+  slug: string,
+): Promise<{ group: PublicGroup; pending: PendingVerification } | null> {
+  const [group, pending] = await Promise.all([
+    findGroupBySlug(slug),
+    readPendingVerification(),
+  ]);
+
+  if (!group || !pending || pending.groupId !== group.id) {
+    return null;
+  }
+
+  return { group, pending };
+}
+
+async function startClaim(
+  slug: string,
+  participantId: string,
+  rawEmail: string,
+): Promise<EntryFormState | null> {
+  const parsedEmail = emailSchema.safeParse(rawEmail);
+
+  if (!parsedEmail.success) {
+    return error(parsedEmail.error.issues[0].message);
+  }
+
+  const email = parsedEmail.data;
+  const group = await findGroupBySlug(slug);
+
+  if (!group) {
+    return error("Não encontramos esse amigo secreto.");
+  }
+
+  const participant = await findParticipantInGroup(group.id, participantId);
+
+  if (!participant) {
+    return error("Não encontramos esse nome no grupo.");
+  }
+
+  if (participant.claimed) {
+    return error(
+      "Esse nome já foi escolhido. Se for você, use o botão \"Já escolhi meu nome\".",
+    );
+  }
+
+  if (await isEmailUsedByAnotherParticipant(group.id, participant.id, email)) {
+    return error(
+      "Esse e-mail já está sendo usado por outra pessoa deste grupo. Use outro e-mail.",
+    );
+  }
+
+  const pending = await readPendingVerification();
+  const ownsReservation =
+    pending?.purpose === "claim" &&
+    pending.groupId === group.id &&
+    pending.participantId === participant.id;
+
+  if (!(await reserveParticipant(group.id, participant.id, ownsReservation))) {
+    return error(NAME_TAKEN_MESSAGE);
+  }
+
+  const otp = await createOtp(participant.id, email);
+
+  if (otp.status === "rate_limited") {
+    return error(rateLimitMessage(otp.retryAfterSeconds));
+  }
+
+  if (!(await sendAccessCode(group, participant.name, email, otp.code))) {
+    await discardOtps(participant.id);
+
+    if (!ownsReservation) {
+      await releaseReservation(group.id, participant.id);
+    }
+
+    return error(EMAIL_FAILURE_MESSAGE);
+  }
+
+  await setPendingVerification(slug, {
+    groupId: group.id,
+    participantId: participant.id,
+    email,
+    purpose: "claim",
+  });
+
+  return null;
+}
+
+export async function requestClaimCodeAction(
+  slug: string,
+  participantId: string,
+  _previousState: EntryFormState,
+  formData: FormData,
+): Promise<EntryFormState> {
+  let result: EntryFormState | null;
+
+  try {
+    result = await startClaim(slug, participantId, readText(formData, "email"));
+  } catch (unexpectedError) {
+    console.error("Failed to request claim code", unexpectedError);
+    return error(UNEXPECTED_ERROR_MESSAGE);
+  }
+
+  if (result) {
+    return result;
+  }
+
+  redirect(`${publicGroupPath(slug)}/verificar`);
+}
+
+async function startReturn(
+  slug: string,
+  rawEmail: string,
+): Promise<EntryFormState | null> {
+  const parsedEmail = emailSchema.safeParse(rawEmail);
+
+  if (!parsedEmail.success) {
+    return error(parsedEmail.error.issues[0].message);
+  }
+
+  const email = parsedEmail.data;
+  const group = await findGroupBySlug(slug);
+
+  if (!group) {
+    return error("Não encontramos esse amigo secreto.");
+  }
+
+  const participant = await findClaimedParticipantByEmail(group.id, email);
+
+  if (participant) {
+    const otp = await createOtp(participant.id, email);
+
+    if (
+      otp.status === "created" &&
+      !(await sendAccessCode(group, participant.name, email, otp.code))
+    ) {
+      await discardOtps(participant.id);
+      return error(EMAIL_FAILURE_MESSAGE);
+    }
+  }
+
+  await setPendingVerification(slug, {
+    groupId: group.id,
+    participantId: participant?.id ?? null,
+    email,
+    purpose: "return",
+  });
+
+  return null;
+}
+
+export async function requestReturnCodeAction(
+  slug: string,
+  _previousState: EntryFormState,
+  formData: FormData,
+): Promise<EntryFormState> {
+  let result: EntryFormState | null;
+
+  try {
+    result = await startReturn(slug, readText(formData, "email"));
+  } catch (unexpectedError) {
+    console.error("Failed to request return code", unexpectedError);
+    return error(UNEXPECTED_ERROR_MESSAGE);
+  }
+
+  if (result) {
+    return result;
+  }
+
+  redirect(`${publicGroupPath(slug)}/verificar`);
+}
+
+async function checkCode(
+  slug: string,
+  rawCode: string,
+): Promise<EntryFormState | null> {
+  const loaded = await loadPendingForGroup(slug);
+
+  if (!loaded) {
+    return error("Seu pedido de código expirou. Comece de novo.");
+  }
+
+  const { group, pending } = loaded;
+  const parsedCode = otpCodeSchema.safeParse(rawCode);
+
+  if (!parsedCode.success) {
+    return error(parsedCode.error.issues[0].message);
+  }
+
+  if (!pending.participantId) {
+    return error("Código incorreto ou expirado.");
+  }
+
+  const result = await verifyOtp(pending.participantId, parsedCode.data);
+
+  if (result.status === "expired") {
+    return error("O código expirou. Peça um novo código.");
+  }
+
+  if (result.status === "locked") {
+    return error("Você errou o código 5 vezes. Peça um novo código.");
+  }
+
+  if (result.status === "invalid") {
+    return error(
+      `Código incorreto. ${result.remainingAttempts === 1 ? "Resta 1 tentativa" : `Restam ${result.remainingAttempts} tentativas`}.`,
+    );
+  }
+
+  if (result.email !== pending.email) {
+    return error("Código incorreto ou expirado.");
+  }
+
+  let sessionVersion: number;
+
+  if (pending.purpose === "claim") {
+    const claim = await completeClaim(
+      group.id,
+      pending.participantId,
+      pending.email,
+    );
+
+    if (claim.status === "taken") {
+      return error(NAME_TAKEN_MESSAGE);
+    }
+
+    if (claim.status === "email_in_use") {
+      return error(
+        "Esse e-mail já está sendo usado por outra pessoa deste grupo.",
+      );
+    }
+
+    sessionVersion = claim.sessionVersion;
+  } else {
+    const participant = await findParticipantInGroup(
+      group.id,
+      pending.participantId,
+    );
+
+    if (!participant?.claimed || participant.email !== pending.email) {
+      return error("Código incorreto ou expirado.");
+    }
+
+    sessionVersion = participant.sessionVersion;
+  }
+
+  await createSession(slug, {
+    participantId: pending.participantId,
+    groupId: group.id,
+    version: sessionVersion,
+  });
+  await clearPendingVerification(slug);
+
+  return null;
+}
+
+export async function verifyCodeAction(
+  slug: string,
+  _previousState: EntryFormState,
+  formData: FormData,
+): Promise<EntryFormState> {
+  let result: EntryFormState | null;
+
+  try {
+    result = await checkCode(slug, readText(formData, "code"));
+  } catch (unexpectedError) {
+    console.error("Failed to verify code", unexpectedError);
+    return error(UNEXPECTED_ERROR_MESSAGE);
+  }
+
+  if (result) {
+    return result;
+  }
+
+  redirect(`${publicGroupPath(slug)}/minha-area`);
+}
+
+async function resendCode(slug: string): Promise<EntryFormState> {
+  const loaded = await loadPendingForGroup(slug);
+
+  if (!loaded) {
+    return error("Seu pedido de código expirou. Comece de novo.");
+  }
+
+  const { group, pending } = loaded;
+
+  if (pending.purpose === "return") {
+    if (pending.participantId) {
+      const participant = await findParticipantInGroup(
+        group.id,
+        pending.participantId,
+      );
+
+      if (participant?.claimed && participant.email === pending.email) {
+        const otp = await createOtp(participant.id, pending.email);
+
+        if (
+          otp.status === "created" &&
+          !(await sendAccessCode(group, participant.name, pending.email, otp.code))
+        ) {
+          return error(EMAIL_FAILURE_MESSAGE);
+        }
+      }
+    }
+
+    await setPendingVerification(slug, pending);
+
+    return { status: "success", message: RETURN_CODE_MESSAGE };
+  }
+
+  if (!pending.participantId) {
+    return error("Seu pedido de código expirou. Comece de novo.");
+  }
+
+  const participant = await findParticipantInGroup(
+    group.id,
+    pending.participantId,
+  );
+
+  if (
+    !participant ||
+    !(await reserveParticipant(group.id, participant.id, true))
+  ) {
+    return error(NAME_TAKEN_MESSAGE);
+  }
+
+  const otp = await createOtp(participant.id, pending.email);
+
+  if (otp.status === "rate_limited") {
+    return error(rateLimitMessage(otp.retryAfterSeconds));
+  }
+
+  if (!(await sendAccessCode(group, participant.name, pending.email, otp.code))) {
+    return error(EMAIL_FAILURE_MESSAGE);
+  }
+
+  await setPendingVerification(slug, pending);
+
+  return { status: "success", message: "Enviamos um novo código." };
+}
+
+export async function resendCodeAction(slug: string): Promise<EntryFormState> {
+  try {
+    return await resendCode(slug);
+  } catch (unexpectedError) {
+    console.error("Failed to resend code", unexpectedError);
+    return error(UNEXPECTED_ERROR_MESSAGE);
+  }
+}
