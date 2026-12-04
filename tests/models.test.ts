@@ -64,6 +64,7 @@ describe("Participant model", () => {
     expect(participant.pendingClaimUntil).toBeNull();
     expect(participant.receiverId).toBeNull();
     expect(participant.notifiedFirstWish).toBe(false);
+    expect(participant.sessionVersion).toBe(0);
   });
 
   it("stores email in lowercase", () => {

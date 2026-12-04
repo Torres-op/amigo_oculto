@@ -24,6 +24,7 @@ export interface ParticipantAttributes {
   receiverId: Types.ObjectId | null;
   wishes: Wish[];
   notifiedFirstWish: boolean;
+  sessionVersion: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -114,6 +115,11 @@ const participantSchema = new Schema<ParticipantAttributes>(
     notifiedFirstWish: {
       type: Boolean,
       default: false,
+    },
+    sessionVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
   },
   { timestamps: true },
