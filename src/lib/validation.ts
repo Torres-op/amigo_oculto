@@ -140,6 +140,19 @@ export const createGroupSchema = z
     return { ...data, exclusions };
   });
 
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Informe o seu e-mail.")
+  .max(254, "Informe um e-mail válido.")
+  .pipe(z.email("Informe um e-mail válido."));
+
+export const otpCodeSchema = z
+  .string()
+  .transform((value) => value.replace(/\D/g, ""))
+  .pipe(z.string().length(6, "Digite os 6 números do código."));
+
 export type CreateGroupInput = z.output<typeof createGroupSchema>;
 
 export type CreateGroupField = keyof z.input<typeof createGroupSchema>;
