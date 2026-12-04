@@ -1,0 +1,168 @@
+import { z } from "zod";
+
+export const MIN_GROUP_PARTICIPANTS = 3;
+export const MAX_GROUP_PARTICIPANTS = 100;
+export const MAX_GROUP_EXCLUSIONS = 200;
+export const MAX_PARTICIPANT_NAME_LENGTH = 80;
+export const MAX_GROUP_NAME_LENGTH = 120;
+export const MAX_BUDGET_LENGTH = 60;
+
+export function normalizeName(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+export function cleanName(name: string): string {
+  return name.replace(/\s+/g, " ").trim();
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T12:00:00.000Z`);
+
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+const participantNameSchema = z
+  .string()
+  .transform(cleanName)
+  .pipe(
+    z
+      .string()
+      .min(1, "Os nomes dos participantes não podem ficar vazios.")
+      .max(
+        MAX_PARTICIPANT_NAME_LENGTH,
+        `Cada nome pode ter no máximo ${MAX_PARTICIPANT_NAME_LENGTH} caracteres.`,
+      ),
+  );
+
+export const createGroupSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Informe o nome do evento.")
+      .max(
+        MAX_GROUP_NAME_LENGTH,
+        `O nome do evento pode ter no máximo ${MAX_GROUP_NAME_LENGTH} caracteres.`,
+      ),
+    eventDate: z
+      .string()
+      .trim()
+      .refine(
+        (value) => value === "" || isValidIsoDate(value),
+        "Informe uma data válida.",
+      )
+      .transform((value) =>
+        value === "" ? null : new Date(`${value}T12:00:00.000Z`),
+      ),
+    budget: z
+      .string()
+      .trim()
+      .max(
+        MAX_BUDGET_LENGTH,
+        `O valor sugerido pode ter no máximo ${MAX_BUDGET_LENGTH} caracteres.`,
+      )
+      .transform((value) => value || null),
+    participants: z
+      .array(participantNameSchema, "Lista de participantes inválida.")
+      .min(
+        MIN_GROUP_PARTICIPANTS,
+        `Adicione pelo menos ${MIN_GROUP_PARTICIPANTS} participantes.`,
+      )
+      .max(
+        MAX_GROUP_PARTICIPANTS,
+        `O grupo pode ter no máximo ${MAX_GROUP_PARTICIPANTS} participantes.`,
+      )
+      .refine(
+        (names) => new Set(names.map(normalizeName)).size === names.length,
+        "Existem nomes repetidos. Use um sobrenome ou apelido para diferenciar.",
+      ),
+    exclusions: z
+      .array(
+        z.tuple([participantNameSchema, participantNameSchema]),
+        "Lista de pares proibidos inválida.",
+      )
+      .max(
+        MAX_GROUP_EXCLUSIONS,
+        `Você pode cadastrar no máximo ${MAX_GROUP_EXCLUSIONS} pares proibidos.`,
+      ),
+  })
+  .superRefine((data, context) => {
+    const knownNames = new Set(data.participants.map(normalizeName));
+
+    data.exclusions.forEach(([first, second], index) => {
+      const firstKey = normalizeName(first);
+      const secondKey = normalizeName(second);
+
+      if (!knownNames.has(firstKey) || !knownNames.has(secondKey)) {
+        context.addIssue({
+          code: "custom",
+          path: ["exclusions", index],
+          message: "Um par proibido usa um nome que não está na lista.",
+        });
+      } else if (firstKey === secondKey) {
+        context.addIssue({
+          code: "custom",
+          path: ["exclusions", index],
+          message: "Um par proibido precisa ter duas pessoas diferentes.",
+        });
+      }
+    });
+  })
+  .transform((data) => {
+    const canonicalNames = new Map(
+      data.participants.map((name) => [normalizeName(name), name]),
+    );
+    const seenPairs = new Set<string>();
+    const exclusions: [string, string][] = [];
+
+    for (const [first, second] of data.exclusions) {
+      const keys = [normalizeName(first), normalizeName(second)].sort();
+      const pairKey = keys.join("\u0000");
+
+      if (!seenPairs.has(pairKey)) {
+        seenPairs.add(pairKey);
+        exclusions.push([
+          canonicalNames.get(keys[0]) ?? first,
+          canonicalNames.get(keys[1]) ?? second,
+        ]);
+      }
+    }
+
+    return { ...data, exclusions };
+  });
+
+export type CreateGroupInput = z.output<typeof createGroupSchema>;
+
+export type CreateGroupField = keyof z.input<typeof createGroupSchema>;
+
+export type FieldErrors<Field extends string> = Partial<Record<Field, string>>;
+
+export function toFieldErrors<Field extends string>(
+  error: z.ZodError,
+  fields: readonly Field[],
+): FieldErrors<Field> {
+  const errors: FieldErrors<Field> = {};
+
+  for (const issue of error.issues) {
+    const field = issue.path[0];
+
+    if (
+      typeof field === "string" &&
+      (fields as readonly string[]).includes(field) &&
+      !errors[field as Field]
+    ) {
+      errors[field as Field] = issue.message;
+    }
+  }
+
+  return errors;
+}
