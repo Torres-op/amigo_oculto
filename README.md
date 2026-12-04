@@ -68,6 +68,77 @@ Site simples para organizar o amigo secreto da família. O admin cria o grupo, o
 
 As coleções e índices são criados automaticamente pelo Mongoose na primeira execução.
 
+## Docker
+
+O `docker-compose.yml` sobe dois serviços:
+
+| Serviço | Descrição                                                          | Porta             |
+| ------- | ------------------------------------------------------------------ | ----------------- |
+| `app`   | Build de produção do site (saída `standalone` do Next.js)          | `3000`            |
+| `mongo` | MongoDB 8 com volume persistente `mongo-data`                      | `127.0.0.1:27017` |
+
+### Subindo tudo com Docker
+
+```bash
+docker compose up -d --build
+```
+
+O site fica disponível em [http://localhost:3000](http://localhost:3000). Sem `RESEND_API_KEY`, os e-mails (incluindo os códigos de acesso) aparecem nos logs:
+
+```bash
+docker compose logs -f app
+```
+
+As variáveis `JWT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` e `NEXT_PUBLIC_APP_URL` podem ser definidas em um arquivo `.env` na raiz, que o Docker Compose lê automaticamente. Sem ele, valores padrão de desenvolvimento são usados. O `MONGODB_URI` do container já aponta para o serviço `mongo`.
+
+Para parar:
+
+```bash
+docker compose down
+```
+
+Para parar e apagar os dados do banco:
+
+```bash
+docker compose down -v
+```
+
+### Usando só o MongoDB do Docker no desenvolvimento
+
+```bash
+docker compose up -d mongo
+```
+
+E no `.env.local`:
+
+```
+MONGODB_URI=mongodb://127.0.0.1:27017/amigo-secreto
+```
+
+## Testes
+
+```bash
+npm test
+```
+
+Os testes de integração com o MongoDB são pulados por padrão. Para rodá-los, suba o banco e informe `MONGODB_TEST_URI`. O banco indicado é apagado no início e no fim dos testes, então use um nome exclusivo para testes.
+
+```bash
+docker compose up -d mongo
+```
+
+Bash:
+
+```bash
+MONGODB_TEST_URI=mongodb://127.0.0.1:27017/amigo-secreto-test npm test
+```
+
+PowerShell:
+
+```powershell
+$env:MONGODB_TEST_URI="mongodb://127.0.0.1:27017/amigo-secreto-test"; npm test
+```
+
 ## Scripts
 
 | Comando              | Descrição                               |
@@ -102,4 +173,5 @@ src/
   lib/          conexão com o banco, sessão, sorteio, e-mail e validações
   models/       models do Mongoose
 tests/          testes unitários
+  integration/  testes com MongoDB real
 ```
