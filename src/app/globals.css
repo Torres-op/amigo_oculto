@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fbf8f3;
+  --foreground: #1f1a17;
+  --wine: #7f1d1d;
+  --wine-dark: #5f1515;
+  --pine: #1f5132;
+  --gold: #c9a45c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-wine: var(--wine);
+  --color-wine-dark: var(--wine-dark);
+  --color-pine: var(--pine);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
