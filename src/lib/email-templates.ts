@@ -1,0 +1,75 @@
+import type { EmailMessage } from "@/lib/email";
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function renderLayout(groupName: string, content: string): string {
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+  <body style="margin:0;padding:0;background:#fbf8f3;font-family:Arial,Helvetica,sans-serif;color:#1f1a17;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#fbf8f3;padding:24px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#ffffff;border:1px solid #eadcc0;border-radius:16px;">
+            <tr>
+              <td style="padding:24px 24px 8px;text-align:center;">
+                <p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b8913f;font-weight:bold;">Amigo Secreto</p>
+                <h1 style="margin:8px 0 0;font-size:22px;color:#7f1d1d;">${escapeHtml(groupName)}</h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 24px 24px;font-size:16px;line-height:1.5;">
+                ${content}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+interface AccessCodeEmailInput {
+  to: string;
+  groupName: string;
+  participantName: string;
+  code: string;
+}
+
+export function accessCodeEmail({
+  to,
+  groupName,
+  participantName,
+  code,
+}: AccessCodeEmailInput): EmailMessage {
+  const content = `
+    <p style="margin:0 0 16px;">Olá, ${escapeHtml(participantName)}!</p>
+    <p style="margin:0 0 16px;">Use o código abaixo para entrar no amigo secreto:</p>
+    <p style="margin:0 0 16px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:8px;color:#1f5132;">${code}</p>
+    <p style="margin:0 0 16px;">O código vale por 10 minutos.</p>
+    <p style="margin:0;font-size:14px;color:#6b625c;">Se você não pediu este código, pode ignorar este e-mail.</p>
+  `;
+
+  return {
+    to,
+    subject: `Seu código de acesso: ${code}`,
+    html: renderLayout(groupName, content),
+    text: [
+      `Olá, ${participantName}!`,
+      "",
+      `Use o código abaixo para entrar no amigo secreto "${groupName}":`,
+      "",
+      code,
+      "",
+      "O código vale por 10 minutos.",
+      "Se você não pediu este código, pode ignorar este e-mail.",
+    ].join("\n"),
+  };
+}
