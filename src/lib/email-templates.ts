@@ -114,3 +114,42 @@ export function firstWishEmail({
     ].join("\n"),
   };
 }
+
+interface DrawChangedEmailInput {
+  to: string;
+  groupName: string;
+  participantName: string;
+  myAreaUrl: string;
+}
+
+export function drawChangedEmail({
+  to,
+  groupName,
+  participantName,
+  myAreaUrl,
+}: DrawChangedEmailInput): EmailMessage {
+  const content = `
+    <p style="margin:0 0 16px;">Olá, ${escapeHtml(participantName)}!</p>
+    <p style="margin:0 0 16px;">O sorteio foi atualizado pelo organizador e <strong>o seu amigo secreto mudou</strong>.</p>
+    <p style="margin:0 0 24px;">Acesse a sua área para descobrir quem você tirou agora.</p>
+    <p style="margin:0 0 16px;text-align:center;">
+      <a href="${escapeHtml(myAreaUrl)}" style="display:inline-block;background:#7f1d1d;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:12px;">Ver meu amigo secreto</a>
+    </p>
+    <p style="margin:0;font-size:14px;color:#6b625c;">Se você já comprou um presente, fale com o organizador.</p>
+  `;
+
+  return {
+    to,
+    subject: "Seu amigo secreto mudou",
+    html: renderLayout(groupName, content),
+    text: [
+      `Olá, ${participantName}!`,
+      "",
+      "O sorteio foi atualizado pelo organizador e o seu amigo secreto mudou.",
+      "",
+      `Acesse a sua área para descobrir quem você tirou agora: ${myAreaUrl}`,
+      "",
+      "Se você já comprou um presente, fale com o organizador.",
+    ].join("\n"),
+  };
+}
