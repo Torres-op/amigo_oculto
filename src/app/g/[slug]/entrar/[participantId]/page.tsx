@@ -54,7 +54,7 @@ async function ClaimContent({ params }: Pick<ClaimPageProps, "params">) {
     );
   }
 
-  const pending = await readPendingVerification();
+  const pending = await readPendingVerification(group.slug);
   const ownsReservation =
     pending?.purpose === "claim" &&
     pending.groupId === group.id &&

@@ -79,7 +79,7 @@ async function loadPendingForGroup(
 ): Promise<{ group: PublicGroup; pending: PendingVerification } | null> {
   const [group, pending] = await Promise.all([
     findGroupBySlug(slug),
-    readPendingVerification(),
+    readPendingVerification(slug),
   ]);
 
   if (!group || !pending || pending.groupId !== group.id) {
@@ -125,7 +125,7 @@ async function startClaim(
     );
   }
 
-  const pending = await readPendingVerification();
+  const pending = await readPendingVerification(slug);
   const ownsReservation =
     pending?.purpose === "claim" &&
     pending.groupId === group.id &&

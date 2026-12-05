@@ -1,15 +1,15 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
 import { getAppSecret } from "@/lib/env";
-import { publicGroupPath } from "@/lib/url";
 
-const SESSION_COOKIE = "amigo_session";
-const PENDING_COOKIE = "amigo_pending";
+const SESSION_COOKIE_PREFIX = "amigo_session_";
+const PENDING_COOKIE_PREFIX = "amigo_pending_";
 const SESSION_AUDIENCE = "participant-session";
 const PENDING_AUDIENCE = "pending-verification";
 const SESSION_MAX_AGE_SECONDS = 60 * 24 * 60 * 60;
 const PENDING_MAX_AGE_SECONDS = 15 * 60;
 const OBJECT_ID_PATTERN = /^[a-f0-9]{24}$/i;
+const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
 
 export interface SessionPayload {
   participantId: string;
@@ -30,12 +30,32 @@ function getSigningKey(): Uint8Array {
   return new TextEncoder().encode(getAppSecret());
 }
 
-function cookieOptions(slug: string, maxAge: number) {
+export function sessionCookieName(slug: string): string {
+  return cookieName(SESSION_COOKIE_PREFIX, slug);
+}
+
+export function pendingCookieName(slug: string): string {
+  return cookieName(PENDING_COOKIE_PREFIX, slug);
+}
+
+function cookieName(prefix: string, slug: string): string {
+  if (!SLUG_PATTERN.test(slug)) {
+    throw new Error("Invalid group slug for cookie name");
+  }
+
+  return `${prefix}${slug}`;
+}
+
+function isValidSlug(slug: string): boolean {
+  return SLUG_PATTERN.test(slug);
+}
+
+function cookieOptions(maxAge: number) {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
-    path: publicGroupPath(slug),
+    path: "/",
     maxAge,
   };
 }
@@ -128,20 +148,26 @@ export async function createSession(
   );
 
   (await cookies()).set(
-    SESSION_COOKIE,
+    sessionCookieName(slug),
     token,
-    cookieOptions(slug, SESSION_MAX_AGE_SECONDS),
+    cookieOptions(SESSION_MAX_AGE_SECONDS),
   );
 }
 
-export async function readSession(): Promise<SessionPayload | null> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+export async function readSession(
+  slug: string,
+): Promise<SessionPayload | null> {
+  if (!isValidSlug(slug)) {
+    return null;
+  }
+
+  const token = (await cookies()).get(sessionCookieName(slug))?.value;
 
   return parseSessionPayload(await verifyToken(token, SESSION_AUDIENCE));
 }
 
 export async function clearSession(slug: string): Promise<void> {
-  (await cookies()).set(SESSION_COOKIE, "", cookieOptions(slug, 0));
+  (await cookies()).set(sessionCookieName(slug), "", cookieOptions(0));
 }
 
 export async function setPendingVerification(
@@ -155,18 +181,24 @@ export async function setPendingVerification(
   );
 
   (await cookies()).set(
-    PENDING_COOKIE,
+    pendingCookieName(slug),
     token,
-    cookieOptions(slug, PENDING_MAX_AGE_SECONDS),
+    cookieOptions(PENDING_MAX_AGE_SECONDS),
   );
 }
 
-export async function readPendingVerification(): Promise<PendingVerification | null> {
-  const token = (await cookies()).get(PENDING_COOKIE)?.value;
+export async function readPendingVerification(
+  slug: string,
+): Promise<PendingVerification | null> {
+  if (!isValidSlug(slug)) {
+    return null;
+  }
+
+  const token = (await cookies()).get(pendingCookieName(slug))?.value;
 
   return parsePendingPayload(await verifyToken(token, PENDING_AUDIENCE));
 }
 
 export async function clearPendingVerification(slug: string): Promise<void> {
-  (await cookies()).set(PENDING_COOKIE, "", cookieOptions(slug, 0));
+  (await cookies()).set(pendingCookieName(slug), "", cookieOptions(0));
 }

@@ -26,7 +26,7 @@ async function VerifyContent({ params }: Pick<VerifyPageProps, "params">) {
   }
 
   const basePath = publicGroupPath(group.slug);
-  const pending = await readPendingVerification();
+  const pending = await readPendingVerification(group.slug);
 
   if (!pending || pending.groupId !== group.id) {
     return (

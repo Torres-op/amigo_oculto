@@ -239,7 +239,7 @@ export async function completeClaim(
 export async function getCurrentParticipant(
   slug: string,
 ): Promise<CurrentParticipant | null> {
-  const session = await readSession();
+  const session = await readSession(slug);
 
   if (!session) {
     return null;
@@ -273,13 +273,4 @@ export async function getCurrentParticipant(
       wishes: participant.wishes,
     },
   };
-}
-
-export async function findParticipantName(
-  groupId: string,
-  participantId: string,
-): Promise<string | null> {
-  const participant = await findParticipantInGroup(groupId, participantId);
-
-  return participant?.name ?? null;
 }
