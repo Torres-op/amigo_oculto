@@ -11,6 +11,7 @@ colors:
   snow: "#fbf3e4"
   tinsel: "#c9a04a"
   tinsel-ink: "#7a5d22"
+  biscuit: "#f3e3c7"
   ink: "#1f1a17"
 typography:
   shout:
@@ -73,7 +74,7 @@ components:
     rounded: "{rounded.card}"
     padding: "32px 20px"
   step-card:
-    backgroundColor: "{colors.snow}"
+    backgroundColor: "{colors.biscuit}"
     textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
     padding: "16px"
@@ -82,7 +83,7 @@ components:
     textColor: "{colors.snow}"
     typography: "{typography.headline}"
     rounded: "{rounded.full}"
-    size: "40px"
+    size: "44px"
 ---
 
 # Design System: Amigo Secreto Los Torres Lustosa
@@ -110,8 +111,8 @@ Quatro famílias, como numa lata impressa em poucas cores: vermelho, verde, crem
 
 ### Primary
 - **Vermelho Biscoito** (berry): o vermelho da tampa. Quadrados vermelhos do xadrez, botão principal, círculos numerados e borda do passo do meio.
-- **Vermelho Queimado** (berry-deep): a prateleira do botão (borda inferior), o estado pressionado e o contorno do letreiro.
-- **Sombra de Tinta** (berry-shadow): só a sombra chapada deslocada do letreiro e de elementos tipográficos de destaque.
+- **Vermelho Queimado** (berry-deep): o hover do botão principal e o contorno do letreiro.
+- **Sombra de Tinta** (berry-shadow): a prateleira do botão principal (em todos os estados), a sombra chapada do letreiro e a sombra do selo.
 
 ### Secondary
 - **Verde Azevinho** (holly): contorno dos chips, borda dos cartões de passo, título "Como funciona" e links.
@@ -123,7 +124,8 @@ Quatro famílias, como numa lata impressa em poucas cores: vermelho, verde, crem
 
 ### Neutral
 - **Pergaminho** (parchment): o cartão principal, os chips e os cartões de passo.
-- **Neve** (snow): preenchimento do letreiro, texto sobre vermelho e cor dos flocos.
+- **Neve** (snow): preenchimento do letreiro, texto sobre vermelho, cor dos flocos e fundo dos campos de formulário.
+- **Biscoito** (biscuit): fundo das etiquetas de passo, um creme mais quente que separa a etiqueta do cartão.
 - **Tinta Preta** (ink): títulos dos passos e textos que precisam do máximo de contraste.
 
 ### Named Rules
@@ -157,7 +159,7 @@ Quatro famílias, como numa lata impressa em poucas cores: vermelho, verde, crem
 
 O layout é pensado primeiro para o celular. O cartão é uma coluna centralizada, com 12 px de respiro lateral no celular (quase a largura toda), até 64rem no desktop. O selo fica centralizado e o cartão sobe por trás dele cerca de 27% da altura do selo, de modo que o letreiro cruza a borda do cartão. O selo ocupa 92% da largura disponível no celular e no máximo 38rem no desktop, sem nunca ser cortado.
 
-Dentro do cartão: 40 px de respiro entre o letreiro e o texto, 24 px entre blocos, 12 px entre os chips (que quebram linha e ficam centralizados) e 48 px antes de "Como funciona". Os passos ficam empilhados no celular e passam a três colunas a partir de 768 px.
+Dentro do cartão: 40 px de respiro entre o letreiro e o texto, 24 px entre blocos, 12 px entre os chips (que quebram linha e ficam centralizados) e 48 px antes de "Como funciona". Os passos ficam empilhados no celular e tablet e passam a três colunas a partir de 1024 px, com o número acima do título. Títulos usam `text-wrap: balance` e parágrafos `text-wrap: pretty`, para nenhuma palavra ficar sozinha na última linha.
 
 O xadrez tem quadrados de 56 px no celular e 72 px a partir de 768 px. Os ornamentos ficam em posições fixas escolhidas à mão, nunca numa grade regular.
 
@@ -166,9 +168,9 @@ O xadrez tem quadrados de 56 px no celular e 72 px a partir de 768 px. Os orname
 A profundidade é de impressão: sólida, chapada e deslocada para baixo. Não há sombras difusas.
 
 ### Shadow Vocabulary
-- **Prateleira** (`box-shadow: 0 5px 0 0 var(--berry-deep)` no botão e `0 4px 0 0 var(--holly-deep)` nos cartões de passo): faz o elemento parecer uma peça física apoiada.
-- **Pressionado** (`box-shadow: 0 1px 0 0 var(--berry-deep)` e `translateY(4px)`): o botão afunda até a prateleira ao clicar.
-- **Cartão** (`box-shadow: 0 10px 0 0 rgb(20 66 43 / 0.45)`): uma sombra chapada verde translúcida que descola o pergaminho do xadrez. O selo usa a mesma sombra como `drop-shadow`, que acompanha o contorno do PNG.
+- **Prateleira** (`box-shadow: 0 5px 0 0 var(--berry-shadow)` no botão e `0 4px 0 0 var(--holly-deep)` nas etiquetas de passo): faz o elemento parecer uma peça física apoiada. A prateleira do botão continua visível no hover.
+- **Pressionado** (`box-shadow: 0 1px 0 0 var(--berry-shadow)` e `translateY(4px)`): o botão afunda até a prateleira ao clicar.
+- **Cartão** (`box-shadow: 0 10px 0 0 rgb(20 66 43 / 0.45)`): uma sombra chapada verde translúcida que descola o pergaminho do xadrez. O selo usa um `drop-shadow` curto em Sombra de Tinta (`0 4px 0 rgb(94 15 20 / 0.3)`), que acompanha o contorno do PNG sem manchar o creme.
 
 ### Named Rules
 **The No Blur Rule.** Toda sombra tem desfoque zero. Se ela precisa de blur para parecer boa, o elemento está errado.
@@ -181,23 +183,29 @@ As curvas são de lata estampada: cantos bem arredondados no cartão principal (
 
 ### Buttons
 - **Shape:** 12 px de canto, 52 px de altura, 32 px de respiro lateral.
-- **Primary:** fundo Vermelho Biscoito, texto Neve em 600, com prateleira de 5 px em Vermelho Queimado.
-- **Hover / Focus:** no hover, o fundo escurece para o Vermelho Queimado e a prateleira se mantém. O foco por teclado ganha um anel de 3 px em Verde Pinheiro Fundo, afastado 4 px.
+- **Primary:** fundo Vermelho Biscoito, texto Neve em 600, com prateleira de 5 px em Sombra de Tinta.
+- **Hover / Focus:** no hover, o fundo escurece para o Vermelho Queimado e a prateleira em Sombra de Tinta continua visível. O foco por teclado ganha um anel de 3 px em Verde Pinheiro Fundo, afastado 4 px.
 - **Active:** o botão desce 4 px e a prateleira some quase toda, como uma tecla apertada.
 
 ### Chips
-- **Style:** pílula de pergaminho com contorno de 2 px em Verde Azevinho e texto Verde Pinheiro Fundo.
-- **State:** são estáticos e informativos.
+- **Style:** pílula de pergaminho com contorno de 2 px em Verde Azevinho, texto Verde Pinheiro Fundo e uma estrelinha de quatro pontas em SVG à esquerda. A altura é bem menor que a do botão, para não parecerem clicáveis.
+- **State:** são estáticos e informativos, sem hover. O primeiro é sempre "Nem o organizador vê os pares".
 
 ### Cards / Containers
 - **Corner Style:** 28 px no cartão principal e 16 px nos passos.
-- **Background:** Pergaminho no cartão principal e Neve nos passos, um tom mais amarelado que os separa do fundo.
+- **Background:** Pergaminho no cartão principal e Biscoito nas etiquetas de passo.
 - **Shadow Strategy:** sombra chapada verde no cartão principal e prateleira nos passos.
-- **Border:** os passos têm 2 px em Verde Azevinho, e o passo do meio usa Vermelho Biscoito para dar ritmo.
+- **Border:** os passos têm 2 px em Verde Azevinho, todos iguais; o ritmo vem da inclinação.
 - **Internal Padding:** 32 px no topo e 20 px nas laterais do cartão principal no celular, 48 px no desktop. 16 px nos passos.
 
+### Etiqueta de Passo
+Cada passo é uma etiqueta de lata: fundo Biscoito, borda de 2 px em Verde Azevinho, prateleira verde e uma leve inclinação alternada (-0,6°, 0,5°, -0,4°). O número é um carimbo: círculo Vermelho Biscoito de 44 px com um anel tracejado em Neve por dentro, numeral em Fraunces e uma pequena contrarrotação.
+
+### Telas de Tarefa (`/criar`)
+Usam a Toalha Xadrez como moldura, sem neve, e um único cartão de pergaminho (`tin-card`) com até 40rem. Seções separadas por linhas de 2 px em Biscoito, títulos em Fraunces Verde Azevinho, campos com borda de 2 px em Verde Azevinho e fundo Neve, erro com borda Vermelho Biscoito mais ícone e texto. As utilidades `tin-*` do `globals.css` são o vocabulário dessas telas; as utilidades antigas (`card`, `btn-primary`, `field-input`) continuam só nas páginas que ainda não migraram.
+
 ### Selo da Família
-Imagem oval com azevinho, que traz "Amigo Secreto" e "Los Torres Lustosa". Fica centralizada e sobrepõe a borda superior do cartão. O letreiro "ACABA NÃO MUNDÃO!!!" é posicionado sobre a faixa inferior do selo e balança devagar como uma gangorra.
+Imagem oval com azevinho, que traz "Amigo Secreto" e "Los Torres Lustosa". Fica centralizada e sobrepõe a borda superior do cartão. O letreiro "ACABA NÃO MUNDÃO!!!" é posicionado sobre a faixa inferior do selo e balança como uma placa pendurada (±1,2°, zoom ±1%, ciclo de 7 s) por três ciclos, depois assenta em repouso. A neve diminui a partir de 17 s e some por completo, sem recomeçar.
 
 ### Toalha Xadrez
 Fundo em `repeating-conic-gradient` com Vermelho Biscoito e Verde Pinheiro Fundo, coberto por um grão de ruído em SVG (`feTurbulence`) a 45% em modo overlay e por estrelinhas de quatro pontas em Ouro de Fita e flocos em Neve, todos em SVG inline e posições irregulares.

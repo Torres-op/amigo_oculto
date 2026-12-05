@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T19:53:34+00:00",
+  "generatedAt": "2026-12-05T20:42:11+00:00",
   "title": "Design System: Amigo Secreto Los Torres Lustosa",
   "extensions": {
     "colorMeta": {
@@ -139,6 +139,21 @@
           "#f2eee6"
         ]
       },
+      "biscuit": {
+        "role": "neutral",
+        "displayName": "Biscoito",
+        "canonical": "#f3e3c7",
+        "tonalRamp": [
+          "#100a03",
+          "#2d2517",
+          "#4e4331",
+          "#71644d",
+          "#958770",
+          "#b8ac98",
+          "#dad0be",
+          "#f6eddf"
+        ]
+      },
       "ink": {
         "role": "neutral",
         "displayName": "Tinta Preta",
@@ -180,12 +195,12 @@
     "shadows": [
       {
         "name": "shelf",
-        "value": "0 5px 0 0 var(--berry-deep)",
+        "value": "0 5px 0 0 var(--berry-shadow)",
         "purpose": "Prateleira do botão principal."
       },
       {
         "name": "shelf-pressed",
-        "value": "0 1px 0 0 var(--berry-deep)",
+        "value": "0 1px 0 0 var(--berry-shadow)",
         "purpose": "Botão afundado ao clicar."
       },
       {
@@ -205,7 +220,7 @@
       },
       {
         "name": "seal",
-        "value": "drop-shadow(0 8px 0 rgb(20 66 43 / 0.45))",
+        "value": "drop-shadow(0 4px 0 rgb(94 15 20 / 0.3))",
         "purpose": "Sombra chapada do selo."
       }
     ],
@@ -217,12 +232,12 @@
       },
       {
         "name": "seesaw",
-        "value": "4.8s ease-in-out infinite",
+        "value": "7s ease-in-out, 3 cycles then settle",
         "purpose": "Gangorra do letreiro; parada com movimento reduzido."
       },
       {
         "name": "snowfall",
-        "value": "requestAnimationFrame",
+        "value": "requestAnimationFrame, eases off after 25s",
         "purpose": "Neve em canvas atrás do conteúdo; desligada com movimento reduzido."
       }
     ],
@@ -244,7 +259,7 @@
       "refersTo": "button-primary",
       "description": "Botão físico vermelho que afunda ao clicar.",
       "html": "<a class=\"ds-btn\" href=\"#\">Criar amigo secreto</a>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 32px;border-radius:12px;background:var(--berry,#a51e2a);color:var(--snow,#fbf3e4);font-size:1.0625rem;font-weight:600;text-decoration:none;box-shadow:0 5px 0 0 var(--berry-deep,#7b1419);transition:translate .1s ease-out,box-shadow .1s ease-out,background-color .1s;font-family: var(--font-sans), Geist, system-ui, sans-serif;}.ds-btn:hover{background:var(--berry-deep,#7b1419);}.ds-btn:active{translate:0 4px;box-shadow:0 1px 0 0 var(--berry-deep,#7b1419);}.ds-btn:focus-visible{outline:3px solid var(--holly-deep,#14422b);outline-offset:4px;}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 32px;border-radius:12px;background:var(--berry,#a51e2a);color:var(--snow,#fbf3e4);font-size:1.0625rem;font-weight:600;text-decoration:none;box-shadow:0 5px 0 0 var(--berry-shadow,#5e0f14);transition:translate .1s ease-out,box-shadow .1s ease-out,background-color .1s;font-family: var(--font-sans), Geist, system-ui, sans-serif;}.ds-btn:hover{background:var(--berry-deep,#7b1419);}.ds-btn:active{translate:0 4px;box-shadow:0 1px 0 0 var(--berry-shadow,#5e0f14);}.ds-btn:focus-visible{outline:3px solid var(--holly-deep,#14422b);outline-offset:4px;}"
     },
     {
       "name": "Chip",
@@ -268,7 +283,7 @@
       "refersTo": "step-card",
       "description": "Passo numerado com prateleira verde.",
       "html": "<div class=\"ds-step\"><span class=\"ds-step-n\">1</span><div><h3>Crie o grupo</h3><p>Informe os nomes da família e quem não pode se tirar.</p></div></div>",
-      "css": ".ds-step{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--holly,#1e5b3e);border-radius:16px;background:var(--snow,#fbf3e4);padding:16px;box-shadow:0 4px 0 0 var(--holly-deep,#14422b);font-family: var(--font-sans), Geist, system-ui, sans-serif;}.ds-step-n{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9999px;background:var(--berry,#a51e2a);color:var(--snow,#fbf3e4);font-family:var(--font-fraunces),Georgia,serif;font-size:1.25rem;font-weight:600;}.ds-step h3{margin:0;font-size:1.0625rem;font-weight:600;color:var(--ink,#1f1a17);}.ds-step p{margin:4px 0 0;font-size:.9375rem;color:var(--holly-deep,#14422b);}"
+      "css": ".ds-step{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--holly,#1e5b3e);border-radius:16px;background:var(--biscuit,#f3e3c7);padding:16px;box-shadow:0 4px 0 0 var(--holly-deep,#14422b);font-family: var(--font-sans), Geist, system-ui, sans-serif;}.ds-step-n{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9999px;background:var(--berry,#a51e2a);color:var(--snow,#fbf3e4);font-family:var(--font-fraunces),Georgia,serif;font-size:1.25rem;font-weight:600;}.ds-step h3{margin:0;font-size:1.0625rem;font-weight:600;color:var(--ink,#1f1a17);}.ds-step p{margin:4px 0 0;font-size:.9375rem;color:var(--holly-deep,#14422b);}"
     },
     {
       "name": "Tablecloth",
