@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  addParticipantSchema,
+  adminTokenSchema,
   cleanName,
   createGroupSchema,
+  groupDetailsSchema,
   normalizeName,
   toFieldErrors,
 } from "@/lib/validation";
@@ -135,5 +138,36 @@ describe("toFieldErrors", () => {
       expect(errors.name).toBe("Informe o nome do evento.");
       expect(errors.participants).toBeDefined();
     }
+  });
+});
+
+describe("groupDetailsSchema", () => {
+  it("parses the editable group fields", () => {
+    expect(
+      groupDetailsSchema.parse({ name: " Natal ", eventDate: "", budget: "" }),
+    ).toEqual({ name: "Natal", eventDate: null, budget: null });
+  });
+});
+
+describe("addParticipantSchema", () => {
+  it("accepts a name with an optional exclusion", () => {
+    expect(
+      addParticipantSchema.parse({ name: " Tia  Rosa ", exclusionWith: "" }),
+    ).toEqual({ name: "Tia Rosa", exclusionWith: null });
+  });
+
+  it("rejects malformed exclusion ids", () => {
+    expect(
+      addParticipantSchema.safeParse({ name: "Rosa", exclusionWith: "abc" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("adminTokenSchema", () => {
+  it("accepts only 43 character base64url tokens", () => {
+    expect(adminTokenSchema.safeParse("a".repeat(43)).success).toBe(true);
+    expect(adminTokenSchema.safeParse("a".repeat(42)).success).toBe(false);
+    expect(adminTokenSchema.safeParse(`${"a".repeat(42)}/`).success).toBe(false);
   });
 });

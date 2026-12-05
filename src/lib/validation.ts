@@ -43,34 +43,66 @@ const participantNameSchema = z
       ),
   );
 
+const groupNameSchema = z
+  .string()
+  .trim()
+  .min(2, "Informe o nome do evento.")
+  .max(
+    MAX_GROUP_NAME_LENGTH,
+    `O nome do evento pode ter no máximo ${MAX_GROUP_NAME_LENGTH} caracteres.`,
+  );
+
+const eventDateSchema = z
+  .string()
+  .trim()
+  .refine(
+    (value) => value === "" || isValidIsoDate(value),
+    "Informe uma data válida.",
+  )
+  .transform((value) =>
+    value === "" ? null : new Date(`${value}T12:00:00.000Z`),
+  );
+
+const budgetSchema = z
+  .string()
+  .trim()
+  .max(
+    MAX_BUDGET_LENGTH,
+    `O valor sugerido pode ter no máximo ${MAX_BUDGET_LENGTH} caracteres.`,
+  )
+  .transform((value) => value || null);
+
+export const groupDetailsSchema = z.object({
+  name: groupNameSchema,
+  eventDate: eventDateSchema,
+  budget: budgetSchema,
+});
+
+export const addParticipantSchema = z.object({
+  name: participantNameSchema,
+  exclusionWith: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || /^[a-f0-9]{24}$/i.test(value),
+      "Escolha uma pessoa da lista.",
+    )
+    .transform((value) => value || null),
+});
+
+export const adminTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+
+export type GroupDetailsInput = z.output<typeof groupDetailsSchema>;
+
+export type AddParticipantInput = z.output<typeof addParticipantSchema>;
+
+export type GroupDetailsField = keyof z.input<typeof groupDetailsSchema>;
+
 export const createGroupSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(2, "Informe o nome do evento.")
-      .max(
-        MAX_GROUP_NAME_LENGTH,
-        `O nome do evento pode ter no máximo ${MAX_GROUP_NAME_LENGTH} caracteres.`,
-      ),
-    eventDate: z
-      .string()
-      .trim()
-      .refine(
-        (value) => value === "" || isValidIsoDate(value),
-        "Informe uma data válida.",
-      )
-      .transform((value) =>
-        value === "" ? null : new Date(`${value}T12:00:00.000Z`),
-      ),
-    budget: z
-      .string()
-      .trim()
-      .max(
-        MAX_BUDGET_LENGTH,
-        `O valor sugerido pode ter no máximo ${MAX_BUDGET_LENGTH} caracteres.`,
-      )
-      .transform((value) => value || null),
+    name: groupNameSchema,
+    eventDate: eventDateSchema,
+    budget: budgetSchema,
     participants: z
       .array(participantNameSchema, "Lista de participantes inválida.")
       .min(
