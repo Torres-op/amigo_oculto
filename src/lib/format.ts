@@ -23,6 +23,6 @@ export function compareNames(first: string, second: string): number {
   return first.localeCompare(second, "pt-BR", { sensitivity: "base" });
 }
 
-export function pluralize(count: number, singular: string, plural: string) {
-  return `${count} ${count === 1 ? singular : plural}`;
+export function toDateInputValue(date: Date | null): string {
+  return date ? date.toISOString().slice(0, 10) : "";
 }
