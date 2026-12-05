@@ -1,0 +1,40 @@
+.seesaw {
+  --seesaw-duration: 4.8s;
+  --seesaw-angle: 2deg;
+  --seesaw-scale-min: 0.975;
+  --seesaw-scale-max: 1.025;
+
+  display: inline-block;
+  transform-origin: 50% 55%;
+  will-change: rotate, scale;
+  animation:
+    seesaw-rock var(--seesaw-duration) ease-in-out infinite,
+    seesaw-breathe calc(var(--seesaw-duration) / 2) ease-in-out infinite;
+}
+
+@keyframes seesaw-rock {
+  0%,
+  100% {
+    rotate: calc(var(--seesaw-angle) * -1);
+  }
+  50% {
+    rotate: var(--seesaw-angle);
+  }
+}
+
+@keyframes seesaw-breathe {
+  0%,
+  100% {
+    scale: var(--seesaw-scale-min);
+  }
+  50% {
+    scale: var(--seesaw-scale-max);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seesaw {
+    animation: none;
+    rotate: calc(var(--seesaw-angle) * -1);
+  }
+}
