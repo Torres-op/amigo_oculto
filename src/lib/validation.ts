@@ -153,6 +153,79 @@ export const otpCodeSchema = z
   .transform((value) => value.replace(/\D/g, ""))
   .pipe(z.string().length(6, "Digite os 6 números do código."));
 
+export const MAX_WISH_TITLE_LENGTH = 200;
+export const MAX_WISH_NOTE_LENGTH = 500;
+export const MAX_WISH_PRICE_LENGTH = 60;
+export const MAX_URL_LENGTH = 2048;
+
+export function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function optionalText(maxLength: number, message: string) {
+  return z
+    .string()
+    .trim()
+    .max(maxLength, message)
+    .transform((value) => value || null);
+}
+
+const wishTitleSchema = z
+  .string()
+  .trim()
+  .min(1, "Informe o nome do presente.")
+  .max(
+    MAX_WISH_TITLE_LENGTH,
+    `O nome pode ter no máximo ${MAX_WISH_TITLE_LENGTH} caracteres.`,
+  );
+
+const wishNoteSchema = optionalText(
+  MAX_WISH_NOTE_LENGTH,
+  `A observação pode ter no máximo ${MAX_WISH_NOTE_LENGTH} caracteres.`,
+);
+
+const optionalHttpUrlSchema = z
+  .string()
+  .trim()
+  .max(MAX_URL_LENGTH)
+  .transform((value) => (value && isHttpUrl(value) ? value : null));
+
+export const wishInputSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("link"),
+    url: z
+      .string()
+      .trim()
+      .min(1, "Cole o link do produto.")
+      .max(MAX_URL_LENGTH, "O link é muito longo.")
+      .refine(isHttpUrl, "Use um link que comece com http:// ou https://."),
+    title: wishTitleSchema,
+    image: optionalHttpUrlSchema,
+    price: optionalText(MAX_WISH_PRICE_LENGTH, "Preço inválido."),
+    note: wishNoteSchema,
+  }),
+  z.object({
+    type: z.literal("text"),
+    title: wishTitleSchema,
+    note: wishNoteSchema,
+  }),
+]);
+
+export const wishUpdateSchema = z.object({
+  title: wishTitleSchema,
+  note: wishNoteSchema,
+});
+
+export type WishInput = z.output<typeof wishInputSchema>;
+
+export type WishUpdate = z.output<typeof wishUpdateSchema>;
+
 export type CreateGroupInput = z.output<typeof createGroupSchema>;
 
 export type CreateGroupField = keyof z.input<typeof createGroupSchema>;
