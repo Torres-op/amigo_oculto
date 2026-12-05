@@ -1,0 +1,33 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "files": [
+          "src/lib/email-templates.ts"
+        ],
+        "createdAt": "2026-12-05T18:49:28.746Z",
+        "reason": "agent: HTML email template; email clients do not load web fonts, so Arial is the email-safe fallback stack"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "src/lib/email-templates.ts"
+        ],
+        "createdAt": "2026-12-05T18:49:28.901Z",
+        "reason": "agent: HTML email template; email clients do not load web fonts, so Arial is the email-safe fallback stack"
+      }
+    ]
+  },
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  }
+}

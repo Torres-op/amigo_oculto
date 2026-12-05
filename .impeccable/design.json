@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T19:53:34+00:00",
+  "title": "Design System: Amigo Secreto Los Torres Lustosa",
+  "extensions": {
+    "colorMeta": {
+      "berry": {
+        "role": "primary",
+        "displayName": "Vermelho Biscoito",
+        "canonical": "#a51e2a",
+        "tonalRamp": [
+          "#260000",
+          "#500008",
+          "#7e171f",
+          "#b03238",
+          "#d65d5c",
+          "#f58b87",
+          "#ffb5b0",
+          "#ffd8d3"
+        ]
+      },
+      "berry-deep": {
+        "role": "primary",
+        "displayName": "Vermelho Queimado",
+        "canonical": "#7b1419",
+        "tonalRamp": [
+          "#220000",
+          "#4a0c0e",
+          "#752725",
+          "#a4423f",
+          "#c96863",
+          "#e9938d",
+          "#ffbbb5",
+          "#ffddd7"
+        ]
+      },
+      "berry-shadow": {
+        "role": "primary",
+        "displayName": "Sombra de Tinta",
+        "canonical": "#5e0f14",
+        "tonalRamp": [
+          "#1e0002",
+          "#441414",
+          "#6d2f2d",
+          "#994b48",
+          "#be706c",
+          "#df9994",
+          "#fcc0bb",
+          "#ffe0dc"
+        ]
+      },
+      "holly": {
+        "role": "secondary",
+        "displayName": "Verde Azevinho",
+        "canonical": "#1e5b3e",
+        "tonalRamp": [
+          "#001005",
+          "#092e1d",
+          "#225038",
+          "#3c7356",
+          "#62977a",
+          "#8dbaa0",
+          "#b6dcc5",
+          "#d8f8e5"
+        ]
+      },
+      "holly-deep": {
+        "role": "secondary",
+        "displayName": "Verde Pinheiro Fundo",
+        "canonical": "#14422b",
+        "tonalRamp": [
+          "#000f06",
+          "#122d1e",
+          "#2b4e3a",
+          "#467159",
+          "#6b947c",
+          "#94b8a2",
+          "#bcdac7",
+          "#dcf6e6"
+        ]
+      },
+      "tinsel": {
+        "role": "tertiary",
+        "displayName": "Ouro de Fita",
+        "canonical": "#c9a04a",
+        "tonalRamp": [
+          "#170700",
+          "#382100",
+          "#5c3f00",
+          "#845f00",
+          "#a78337",
+          "#c9a96c",
+          "#e8ce9b",
+          "#ffecc1"
+        ]
+      },
+      "tinsel-ink": {
+        "role": "tertiary",
+        "displayName": "Ouro Envelhecido",
+        "canonical": "#7a5d22",
+        "tonalRamp": [
+          "#140800",
+          "#342300",
+          "#574113",
+          "#7d612b",
+          "#a08552",
+          "#c2ab7f",
+          "#e3ceaa",
+          "#feeccd"
+        ]
+      },
+      "parchment": {
+        "role": "neutral",
+        "displayName": "Pergaminho",
+        "canonical": "#faf3ea",
+        "tonalRamp": [
+          "#0d0b08",
+          "#292621",
+          "#49443e",
+          "#6b655e",
+          "#8e8881",
+          "#b2ada7",
+          "#d4d0cb",
+          "#f1eee9"
+        ]
+      },
+      "snow": {
+        "role": "neutral",
+        "displayName": "Neve",
+        "canonical": "#fbf3e4",
+        "tonalRamp": [
+          "#0d0b06",
+          "#2a261f",
+          "#4a443b",
+          "#6c6559",
+          "#8f887c",
+          "#b3ada2",
+          "#d5d0c7",
+          "#f2eee6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta Preta",
+        "canonical": "#1f1a17",
+        "tonalRamp": [
+          "#0d0b09",
+          "#292623",
+          "#494441",
+          "#6b6561",
+          "#8e8884",
+          "#b2adaa",
+          "#d4d0cd",
+          "#f1eeeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "shout": {
+        "displayName": "Shout",
+        "purpose": "Só o letreiro ACABA NÃO MUNDÃO!!!."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de seção e números dos passos."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Título dos passos e texto do botão."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto de apoio do cartão."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Descrição dos passos e chips."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shelf",
+        "value": "0 5px 0 0 var(--berry-deep)",
+        "purpose": "Prateleira do botão principal."
+      },
+      {
+        "name": "shelf-pressed",
+        "value": "0 1px 0 0 var(--berry-deep)",
+        "purpose": "Botão afundado ao clicar."
+      },
+      {
+        "name": "step",
+        "value": "0 4px 0 0 var(--holly-deep)",
+        "purpose": "Prateleira dos cartões de passo."
+      },
+      {
+        "name": "step-berry",
+        "value": "0 4px 0 0 var(--berry-deep)",
+        "purpose": "Prateleira do passo do meio."
+      },
+      {
+        "name": "tin",
+        "value": "0 10px 0 0 rgb(20 66 43 / 0.45)",
+        "purpose": "Sombra chapada do cartão de pergaminho."
+      },
+      {
+        "name": "seal",
+        "value": "drop-shadow(0 8px 0 rgb(20 66 43 / 0.45))",
+        "purpose": "Sombra chapada do selo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "100ms ease-out",
+        "purpose": "Botão afundando."
+      },
+      {
+        "name": "seesaw",
+        "value": "4.8s ease-in-out infinite",
+        "purpose": "Gangorra do letreiro; parada com movimento reduzido."
+      },
+      {
+        "name": "snowfall",
+        "value": "requestAnimationFrame",
+        "purpose": "Neve em canvas atrás do conteúdo; desligada com movimento reduzido."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Botão físico vermelho que afunda ao clicar.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Criar amigo secreto</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 32px;border-radius:12px;background:var(--berry,#a51e2a);color:var(--snow,#fbf3e4);font-size:1.0625rem;font-weight:600;text-decoration:none;box-shadow:0 5px 0 0 var(--berry-deep,#7b1419);transition:translate .1s ease-out,box-shadow .1s ease-out,background-color .1s;font-family: var(--font-sans), Geist, system-ui, sans-serif;}.ds-btn:hover{background:var(--berry-deep,#7b1419);}.ds-btn:active{translate:0 4px;box-shadow:0 1px 0 0 var(--berry-deep,#7b1419);}.ds-btn:focus-visible{outline:3px solid var(--holly-deep,#14422b);outline-offset:4px;}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Destaque informativo com contorno verde.",
+      "html": "<span class=\"ds-chip\">Sem cadastro e sem senha</span>",
+      "css": ".ds-chip{display:inline-block;border-radius:9999px;border:2px solid var(--holly,#1e5b3e);background:var(--parchment,#faf3ea);color:var(--holly-deep,#14422b);padding:4px 14px;font-size:.9375rem;font-family: var(--font-sans), Geist, system-ui, sans-serif;}"
+    },
+    {
+      "name": "Home Card",
+      "kind": "card",
+      "refersTo": "home-card",
+      "description": "Cartão de pergaminho apoiado sobre o xadrez.",
+      "html": "<section class=\"ds-card\"><p>Organize o amigo secreto da família em poucos minutos.</p></section>",
+      "css": ".ds-card{border-radius:28px;background:var(--parchment,#faf3ea);color:var(--holly-deep,#14422b);padding:32px 20px;box-shadow:0 10px 0 0 rgb(20 66 43/.45);text-align:center;font-size:1.0625rem;line-height:1.6;font-family: var(--font-sans), Geist, system-ui, sans-serif;}.ds-card p{margin:0;}"
+    },
+    {
+      "name": "Step Card",
+      "kind": "card",
+      "refersTo": "step-card",
+      "description": "Passo numerado com prateleira verde.",
+      "html": "<div class=\"ds-step\"><span class=\"ds-step-n\">1</span><div><h3>Crie o grupo</h3><p>Informe os nomes da família e quem não pode se tirar.</p></div></div>",
+      "css": ".ds-step{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--holly,#1e5b3e);border-radius:16px;background:var(--snow,#fbf3e4);padding:16px;box-shadow:0 4px 0 0 var(--holly-deep,#14422b);font-family: var(--font-sans), Geist, system-ui, sans-serif;}.ds-step-n{display:flex;flex-shrink:0;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9999px;background:var(--berry,#a51e2a);color:var(--snow,#fbf3e4);font-family:var(--font-fraunces),Georgia,serif;font-size:1.25rem;font-weight:600;}.ds-step h3{margin:0;font-size:1.0625rem;font-weight:600;color:var(--ink,#1f1a17);}.ds-step p{margin:4px 0 0;font-size:.9375rem;color:var(--holly-deep,#14422b);}"
+    },
+    {
+      "name": "Tablecloth",
+      "kind": "custom",
+      "refersTo": "tablecloth",
+      "description": "Fundo xadrez vermelho e verde em CSS.",
+      "html": "<div class=\"ds-cloth\"></div>",
+      "css": ".ds-cloth{width:100%;height:160px;border-radius:12px;background:repeating-conic-gradient(var(--berry,#a51e2a) 0 25%,var(--holly-deep,#14422b) 0 50%) 0 0/112px 112px;}"
+    },
+    {
+      "name": "Shout Lettering",
+      "kind": "custom",
+      "refersTo": "shout",
+      "description": "Letreiro creme com contorno vinho e sombra chapada.",
+      "html": "<svg class=\"ds-shout\" viewBox=\"0 0 1000 156\" role=\"img\" aria-label=\"Acaba não, mundão!!!\"><text x=\"500\" y=\"116\" text-anchor=\"middle\" textLength=\"930\" lengthAdjust=\"spacingAndGlyphs\" font-size=\"100\" transform=\"translate(9 11)\" class=\"sh\">ACABA NÃO MUNDÃO!!!</text><text x=\"500\" y=\"116\" text-anchor=\"middle\" textLength=\"930\" lengthAdjust=\"spacingAndGlyphs\" font-size=\"100\" class=\"fg\">ACABA NÃO MUNDÃO!!!</text></svg>",
+      "css": ".ds-shout{width:100%;height:auto;overflow:visible;font-family:Grandstander,system-ui,sans-serif;font-style:italic;font-weight:900;}.ds-shout .sh{fill:var(--berry-shadow,#5e0f14);stroke:var(--berry-shadow,#5e0f14);stroke-width:22px;stroke-linejoin:round;}.ds-shout .fg{fill:var(--snow,#fbf3e4);stroke:var(--berry-deep,#7b1419);stroke-width:16px;stroke-linejoin:round;paint-order:stroke fill;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Lata de Biscoito da Vó",
+    "overview": "O site é a lata de biscoito amanteigado que aparece todo Natal na casa da avó: tampa xadrez vermelha e verde, selo oval com azevinho, letras gordas com sombra deslocada e um cartão creme por dentro. É Natal retrô de família, impresso e um pouco gasto, nunca digital e brilhante.\n\nA tela tem duas camadas bem separadas. Por fora fica a **toalha xadrez**, barulhenta e festiva, com grão de impressão, estrelinhas douradas e flocos. Por dentro fica o **cartão de pergaminho**, calmo e legível, onde está todo o conteúdo. A festa fica na moldura e a clareza no miolo. O selo da família morde a borda de cima do cartão e liga as duas camadas.\n\nO volume vem de recursos de impressão, não de efeitos de tela: contorno grosso, sombra chapada deslocada, borda inferior mais escura que faz o botão parecer uma peça física. Nada de brilho, desfoque, vidro ou gradiente decorativo.",
+    "keyCharacteristics": [
+      "Fundo xadrez vermelho e verde em CSS, com grão sutil e ornamentos dourados espalhados sem padrão.",
+      "Um cartão de pergaminho central com cantos generosos, que concentra todo o conteúdo.",
+      "Selo oval da família sobreposto à borda superior do cartão.",
+      "Letreiro \"ACABA NÃO MUNDÃO!!!\" em itálico gordo, creme com contorno vinho e sombra chapada.",
+      "Botões e cartões com \"prateleira\": borda inferior sólida e mais escura no lugar de sombra difusa."
+    ],
+    "rules": [
+      {
+        "name": "The Tablecloth Stays Outside Rule",
+        "body": "O xadrez é só moldura. Nenhum texto fica direto sobre o xadrez; tudo que precisa ser lido está no pergaminho ou no selo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Gold Rule",
+        "body": "O Ouro de Fita tem 2,2:1 sobre o pergaminho e nunca é texto. Texto dourado usa o Ouro Envelhecido (5,6:1).",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Ink Text Rule",
+        "body": "Sobre o pergaminho, o texto é Verde Pinheiro Fundo (10,3:1), Tinta Preta (15,7:1) ou Vermelho Biscoito (6,8:1). Nenhum texto usa opacidade reduzida.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Shout Rule",
+        "body": "Há no máximo um letreiro Grandstander por tela. Ele é exclamação, não sistema.",
+        "section": "typography"
+      },
+      {
+        "name": "The Outline Needs Paint Order Rule",
+        "body": "Todo texto com contorno usa `paint-order: stroke fill`, para o contorno crescer para fora e não comer a letra.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Blur Rule",
+        "body": "Toda sombra tem desfoque zero. Se ela precisa de blur para parecer boa, o elemento está errado.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** manter todo texto legível dentro do pergaminho ou do selo, e o xadrez só como moldura.",
+      "**Do** usar a prateleira (borda inferior sólida e mais escura) para dar corpo a botões e cartões clicáveis ou destacados.",
+      "**Do** usar `paint-order: stroke fill` em todo texto com contorno.",
+      "**Do** desligar a gangorra do letreiro e a neve quando a pessoa prefere movimento reduzido.",
+      "**Do** garantir um anel de foco de 3 px em Verde Pinheiro Fundo, afastado 4 px, em todo elemento interativo."
+    ],
+    "donts": [
+      "**Don't** usar sombras com desfoque, brilho, vidro fosco ou gradientes decorativos.",
+      "**Don't** escrever texto em Ouro de Fita nem em qualquer cor com opacidade reduzida.",
+      "**Don't** usar mais de um letreiro Grandstander por tela.",
+      "**Don't** colocar texto direto sobre o xadrez.",
+      "**Don't** escrever cores soltas no JSX. Toda cor vem dos tokens do tema."
+    ]
+  }
+}
