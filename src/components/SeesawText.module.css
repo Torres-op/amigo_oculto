@@ -3,38 +3,85 @@
   --seesaw-angle: 2deg;
   --seesaw-scale-min: 0.975;
   --seesaw-scale-max: 1.025;
+  --seesaw-cycles: 3;
 
   display: inline-block;
   transform-origin: 50% 55%;
-  will-change: rotate, scale;
   animation:
-    seesaw-rock var(--seesaw-duration) ease-in-out infinite,
-    seesaw-breathe calc(var(--seesaw-duration) / 2) ease-in-out infinite;
+    seesaw-rock var(--seesaw-duration) linear var(--seesaw-cycles),
+    seesaw-breathe calc(var(--seesaw-duration) / 2) linear
+      calc(var(--seesaw-cycles) * 2),
+    seesaw-settle calc(var(--seesaw-duration) * 0.75) linear
+      calc(var(--seesaw-duration) * var(--seesaw-cycles));
+}
+
+.endless {
+  animation:
+    seesaw-rock var(--seesaw-duration) linear infinite,
+    seesaw-breathe calc(var(--seesaw-duration) / 2) linear infinite;
 }
 
 @keyframes seesaw-rock {
-  0%,
-  100% {
-    rotate: calc(var(--seesaw-angle) * -1);
+  0% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.33, 0.52, 0.67, 1);
   }
-  50% {
+  25% {
     rotate: var(--seesaw-angle);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  75% {
+    rotate: calc(var(--seesaw-angle) * -1);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.48);
+  }
+  100% {
+    rotate: 0deg;
   }
 }
 
 @keyframes seesaw-breathe {
-  0%,
-  100% {
-    scale: var(--seesaw-scale-min);
+  0% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.33, 0.52, 0.67, 1);
   }
-  50% {
+  25% {
     scale: var(--seesaw-scale-max);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  75% {
+    scale: var(--seesaw-scale-min);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.48);
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes seesaw-settle {
+  0% {
+    rotate: 0deg;
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.25, 0.65, 0.5, 1);
+  }
+  25% {
+    rotate: calc(var(--seesaw-angle) * 0.45);
+    scale: calc(1 + (var(--seesaw-scale-max) - 1) * 0.45);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  70% {
+    rotate: calc(var(--seesaw-angle) * -0.12);
+    scale: calc(1 + (var(--seesaw-scale-min) - 1) * 0.12);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  100% {
+    rotate: 0deg;
+    scale: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .seesaw {
+  .seesaw,
+  .endless {
     animation: none;
-    rotate: calc(var(--seesaw-angle) * -1);
   }
 }
