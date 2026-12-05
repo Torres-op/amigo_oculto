@@ -16,10 +16,21 @@ function getResendClient(apiKey: string): Resend {
   return resendClient;
 }
 
+function canLogEmails(): boolean {
+  return (
+    process.env.NODE_ENV !== "production" ||
+    process.env.EMAIL_LOG_FALLBACK === "true"
+  );
+}
+
 export async function sendEmail(message: EmailMessage): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
+    if (!canLogEmails()) {
+      throw new Error("RESEND_API_KEY environment variable is not defined");
+    }
+
     console.info(
       [
         "",
