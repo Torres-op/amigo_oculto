@@ -20,6 +20,7 @@
   --tinsel: #c9a04a;
   --tinsel-ink: #7a5d22;
   --ink: #1f1a17;
+  --biscuit: #f3e3c7;
 }
 
 @theme inline {
@@ -42,14 +43,15 @@
   --color-tinsel: var(--tinsel);
   --color-tinsel-ink: var(--tinsel-ink);
   --color-ink: var(--ink);
+  --color-biscuit: var(--biscuit);
   --radius-card: 28px;
   --font-shout: var(--font-grandstander), system-ui, sans-serif;
-  --shadow-shelf: 0 5px 0 0 var(--berry-deep);
-  --shadow-shelf-pressed: 0 1px 0 0 var(--berry-deep);
+  --shadow-shelf: 0 5px 0 0 var(--berry-shadow);
+  --shadow-shelf-pressed: 0 1px 0 0 var(--berry-shadow);
   --shadow-step: 0 4px 0 0 var(--holly-deep);
   --shadow-step-berry: 0 4px 0 0 var(--berry-deep);
   --shadow-tin: 0 10px 0 0 rgb(20 66 43 / 0.45);
-  --drop-shadow-seal: 0 8px 0 rgb(20 66 43 / 0.45);
+  --drop-shadow-seal: 0 4px 0 rgb(94 15 20 / 0.3);
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
 }
@@ -121,4 +123,73 @@ h2 {
 @utility bg-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 220px 220px;
+}
+
+@utility bg-grain-coarse {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 900px 900px;
+}
+
+@utility tin-focus {
+  @apply focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-holly-deep;
+}
+
+@utility tin-card {
+  @apply rounded-card bg-parchment px-5 pt-8 pb-10 text-holly-deep shadow-tin sm:px-12 sm:pt-12 sm:pb-12;
+}
+
+@utility tin-panel {
+  @apply rounded-2xl border-2 border-holly bg-snow p-4 shadow-step sm:p-5;
+}
+
+@utility tin-panel-alert {
+  @apply rounded-2xl border-2 border-berry bg-snow p-4 shadow-step-berry sm:p-5;
+}
+
+@utility tin-btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[translate,box-shadow,background-color] duration-100 ease-out tin-focus active:translate-y-1 disabled:cursor-progress motion-reduce:transition-none;
+}
+
+@utility tin-btn-primary {
+  @apply tin-btn min-h-13 bg-berry px-8 py-3.5 text-[1.0625rem] text-snow shadow-shelf hover:bg-berry-deep active:shadow-shelf-pressed disabled:translate-y-1 disabled:bg-berry-deep disabled:shadow-shelf-pressed;
+}
+
+@utility tin-btn-secondary {
+  @apply tin-btn min-h-12 border-2 border-holly bg-snow px-5 py-2.5 text-base text-holly-deep shadow-step hover:bg-biscuit active:shadow-none;
+}
+
+@utility tin-btn-berry {
+  @apply tin-btn min-h-12 border-2 border-berry bg-snow px-5 py-2.5 text-base text-berry shadow-step-berry hover:bg-biscuit active:shadow-none;
+}
+
+@utility tin-btn-whatsapp {
+  @apply tin-btn min-h-12 bg-holly px-5 py-2.5 text-base text-snow shadow-step hover:bg-holly-deep active:shadow-none;
+}
+
+@utility tin-btn-quiet {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-[0.9375rem] font-semibold underline-offset-4 tin-focus hover:bg-biscuit hover:underline;
+}
+
+@utility tin-link {
+  @apply rounded-sm font-semibold text-holly underline decoration-2 underline-offset-4 tin-focus hover:text-holly-deep;
+}
+
+@utility tin-field-label {
+  @apply block text-base font-semibold text-ink;
+}
+
+@utility tin-field-input {
+  @apply block min-h-12 w-full rounded-xl border-2 border-holly bg-snow px-4 py-3 text-base text-ink transition-colors placeholder:text-tinsel-ink focus:border-holly-deep focus:outline-3 focus:outline-offset-2 focus:outline-holly-deep aria-invalid:border-berry motion-reduce:transition-none;
+}
+
+@utility tin-alert {
+  @apply flex items-start gap-2.5 rounded-xl border-2 border-berry bg-snow px-4 py-3 text-[0.9375rem] font-semibold text-berry;
+}
+
+@utility tin-list {
+  @apply flex flex-col divide-y-2 divide-biscuit rounded-2xl border-2 border-holly bg-snow;
+}
+
+@utility tin-url {
+  @apply rounded-xl border-2 border-biscuit bg-parchment px-4 py-3 font-mono text-sm break-all text-ink;
 }
