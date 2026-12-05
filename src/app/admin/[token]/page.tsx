@@ -4,7 +4,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { LoadingCard, PageShell } from "@/components/PageShell";
-import { WhatsAppShareLink } from "@/components/WhatsAppShareLink";
+import {
+  WhatsAppShareLink,
+  groupInviteMessage,
+} from "@/components/WhatsAppShareLink";
 import { AddParticipantForm } from "@/components/admin/AddParticipantForm";
 import { AdminGroupForm } from "@/components/admin/AdminGroupForm";
 import { AdminParticipantList } from "@/components/admin/AdminParticipantList";
@@ -37,12 +40,12 @@ async function AdminContent({ params }: Pick<AdminPageProps, "params">) {
     getAppUrl(),
   ]);
   const publicUrl = `${appUrl}${publicGroupPath(group.slug)}`;
-  const shareMessage = `Vamos fazer o amigo secreto "${group.name}"! Escolha o seu nome e descubra quem você tirou: ${publicUrl}`;
+  const shareMessage = groupInviteMessage(group.name, publicUrl);
 
   return (
     <>
       <header className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-gold">
+        <p className="text-sm font-semibold uppercase tracking-widest text-gold-dark">
           Painel do admin
         </p>
         <h1 className="mt-2 text-3xl font-bold text-wine">{group.name}</h1>

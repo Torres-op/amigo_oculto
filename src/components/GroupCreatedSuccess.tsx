@@ -1,5 +1,8 @@
 import { CopyButton } from "@/components/CopyButton";
-import { WhatsAppShareLink } from "@/components/WhatsAppShareLink";
+import {
+  WhatsAppShareLink,
+  groupInviteMessage,
+} from "@/components/WhatsAppShareLink";
 
 interface GroupCreatedSuccessProps {
   groupName: string;
@@ -12,12 +15,12 @@ export function GroupCreatedSuccess({
   publicUrl,
   adminUrl,
 }: GroupCreatedSuccessProps) {
-  const shareMessage = `Vamos fazer o amigo secreto "${groupName}"! Escolha o seu nome e descubra quem você tirou: ${publicUrl}`;
+  const shareMessage = groupInviteMessage(groupName, publicUrl);
 
   return (
     <section className="flex flex-col gap-6" aria-labelledby="success-title">
       <header className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-gold">
+        <p className="text-sm font-semibold uppercase tracking-widest text-gold-dark">
           Sorteio realizado
         </p>
         <h1 id="success-title" className="mt-2 text-3xl font-bold text-wine">

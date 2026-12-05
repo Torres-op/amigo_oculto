@@ -6,11 +6,15 @@ import { Suspense } from "react";
 import { GroupHeader } from "@/components/GroupHeader";
 import { LoadingCard, PageShell } from "@/components/PageShell";
 import {
+  WhatsAppShareLink,
+  groupInviteMessage,
+} from "@/components/WhatsAppShareLink";
+import {
   findGroupBySlug,
   getCurrentParticipant,
   listAvailableParticipants,
 } from "@/lib/participants";
-import { publicGroupPath } from "@/lib/url";
+import { getAppUrl, publicGroupPath } from "@/lib/url";
 
 export const metadata: Metadata = {
   title: "Escolha o seu nome",
@@ -26,11 +30,13 @@ async function GroupContent({ params }: Pick<PageProps<"/g/[slug]">, "params">) 
     notFound();
   }
 
-  const [participants, current] = await Promise.all([
+  const [participants, current, appUrl] = await Promise.all([
     listAvailableParticipants(group.id),
     getCurrentParticipant(slug),
+    getAppUrl(),
   ]);
   const basePath = publicGroupPath(group.slug);
+  const shareMessage = groupInviteMessage(group.name, `${appUrl}${basePath}`);
 
   return (
     <>
@@ -80,6 +86,17 @@ async function GroupContent({ params }: Pick<PageProps<"/g/[slug]">, "params">) 
       <Link href={`${basePath}/voltar`} className="btn-secondary">
         Já escolhi meu nome
       </Link>
+
+      <div className="flex flex-col items-center gap-2 text-center">
+        <p className="text-sm text-foreground/70">
+          Falta alguém da família abrir o link?
+        </p>
+        <WhatsAppShareLink
+          message={shareMessage}
+          label="Enviar o link no WhatsApp"
+          className="btn-whatsapp w-full"
+        />
+      </div>
     </>
   );
 }
