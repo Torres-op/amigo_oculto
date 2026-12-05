@@ -73,3 +73,44 @@ export function accessCodeEmail({
     ].join("\n"),
   };
 }
+
+interface FirstWishEmailInput {
+  to: string;
+  groupName: string;
+  giverName: string;
+  receiverName: string;
+  myAreaUrl: string;
+}
+
+export function firstWishEmail({
+  to,
+  groupName,
+  giverName,
+  receiverName,
+  myAreaUrl,
+}: FirstWishEmailInput): EmailMessage {
+  const content = `
+    <p style="margin:0 0 16px;">Olá, ${escapeHtml(giverName)}!</p>
+    <p style="margin:0 0 16px;"><strong>${escapeHtml(receiverName)}</strong>, o seu amigo secreto, adicionou um desejo à lista.</p>
+    <p style="margin:0 0 24px;">Acesse para ver e se inspirar na hora de escolher o presente.</p>
+    <p style="margin:0 0 16px;text-align:center;">
+      <a href="${escapeHtml(myAreaUrl)}" style="display:inline-block;background:#7f1d1d;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:12px;">Ver lista de desejos</a>
+    </p>
+    <p style="margin:0;font-size:14px;color:#6b625c;">Guarde segredo: só você sabe quem tirou.</p>
+  `;
+
+  return {
+    to,
+    subject: "Seu amigo secreto adicionou um desejo!",
+    html: renderLayout(groupName, content),
+    text: [
+      `Olá, ${giverName}!`,
+      "",
+      `${receiverName}, o seu amigo secreto, adicionou um desejo à lista.`,
+      "",
+      `Acesse para ver: ${myAreaUrl}`,
+      "",
+      "Guarde segredo: só você sabe quem tirou.",
+    ].join("\n"),
+  };
+}
