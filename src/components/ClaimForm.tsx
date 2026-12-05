@@ -30,7 +30,7 @@ export function ClaimForm({
   return (
     <section className="flex flex-col gap-6" aria-labelledby="claim-title">
       <div className="card border-gold/60 bg-gold-soft/40 text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-gold">
+        <p className="text-sm font-semibold uppercase tracking-widest text-gold-dark">
           Confirme quem é você
         </p>
         <h1 id="claim-title" className="mt-3 text-3xl font-bold text-wine">

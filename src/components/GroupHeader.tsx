@@ -8,7 +8,7 @@ interface GroupHeaderProps {
 export function GroupHeader({ group }: GroupHeaderProps) {
   return (
     <header className="text-center">
-      <p className="text-sm font-semibold uppercase tracking-widest text-gold">
+      <p className="text-sm font-semibold uppercase tracking-widest text-gold-dark">
         Amigo Secreto
       </p>
       <h1 className="mt-2 text-3xl font-bold text-wine">{group.name}</h1>

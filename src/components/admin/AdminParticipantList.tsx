@@ -8,6 +8,7 @@ import {
 } from "@/app/admin/[token]/actions";
 import { FormMessage } from "@/components/FormMessage";
 import type { AdminParticipant } from "@/lib/admin";
+import { Spinner } from "@/components/Spinner";
 
 interface AdminParticipantListProps {
   token: string;
@@ -60,7 +61,7 @@ export function AdminParticipantList({
         <h2 id="participants-title" className="text-lg font-semibold text-pine">
           Participantes
         </h2>
-        <span className="text-sm text-foreground/60">
+        <span className="text-sm text-foreground/70">
           {joined} de {participants.length} entraram
         </span>
       </div>
@@ -77,7 +78,7 @@ export function AdminParticipantList({
                 <div className="min-w-0">
                   <p className="font-semibold break-words">{participant.name}</p>
                   {participant.maskedEmail && (
-                    <p className="text-sm text-foreground/60">
+                    <p className="text-sm text-foreground/70">
                       {participant.maskedEmail}
                     </p>
                   )}
@@ -101,13 +102,18 @@ export function AdminParticipantList({
                       type="button"
                       onClick={execute}
                       disabled={isPending}
-                      className="rounded-lg bg-wine px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-lg bg-wine px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
                     >
-                      {isPending
-                        ? "Aguarde..."
-                        : confirmation.kind === "release"
-                          ? "Sim, liberar"
-                          : "Sim, remover"}
+                      {isPending ? (
+                        <>
+                          <Spinner />
+                          <span>Aguarde...</span>
+                        </>
+                      ) : confirmation.kind === "release" ? (
+                        "Sim, liberar"
+                      ) : (
+                        "Sim, remover"
+                      )}
                     </button>
                     <button
                       type="button"
@@ -147,7 +153,7 @@ export function AdminParticipantList({
       </ul>
 
       {!canRemove && (
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-foreground/70">
           O sorteio precisa de pelo menos {minParticipants} participantes, por
           isso não é possível remover ninguém agora.
         </p>

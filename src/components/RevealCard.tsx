@@ -34,13 +34,13 @@ export function RevealCard({ receiverName }: RevealCardProps) {
           </span>
         </span>
         <span className="col-start-1 row-start-1 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-gold/60 bg-white p-6 shadow-md rotate-y-180 backface-hidden group-focus-visible:ring-4 group-focus-visible:ring-gold/50">
-          <span className="text-sm font-semibold uppercase tracking-widest text-gold">
+          <span className="text-sm font-semibold uppercase tracking-widest text-gold-dark">
             Você tirou
           </span>
           <span className="text-4xl font-bold break-words text-wine">
             {receiverName}
           </span>
-          <span className="text-sm text-foreground/60">
+          <span className="text-sm text-foreground/70">
             Toque para esconder
           </span>
         </span>

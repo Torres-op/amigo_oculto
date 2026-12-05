@@ -14,11 +14,24 @@ export function PageShell({ children }: PageShellProps) {
 
 export function LoadingCard() {
   return (
-    <div
-      role="status"
-      className="card flex min-h-40 items-center justify-center text-foreground/60"
-    >
-      Carregando...
+    <div role="status" className="flex flex-col gap-6">
+      <span className="sr-only">Carregando...</span>
+      <div
+        aria-hidden="true"
+        className="flex animate-pulse flex-col items-center gap-3 motion-reduce:animate-none"
+      >
+        <div className="h-3 w-28 rounded-full bg-gold/30" />
+        <div className="h-8 w-56 rounded-full bg-wine/15" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="card flex animate-pulse flex-col gap-3 motion-reduce:animate-none"
+      >
+        <div className="h-4 w-1/3 rounded-full bg-foreground/10" />
+        <div className="h-12 rounded-xl bg-foreground/5" />
+        <div className="h-12 rounded-xl bg-foreground/5" />
+        <div className="h-12 rounded-xl bg-foreground/5" />
+      </div>
     </div>
   );
 }

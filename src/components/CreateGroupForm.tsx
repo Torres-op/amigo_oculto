@@ -13,6 +13,7 @@ import {
   cleanName,
   normalizeName,
 } from "@/lib/validation";
+import { Spinner } from "@/components/Spinner";
 
 type ExclusionPair = [string, string];
 
@@ -221,7 +222,7 @@ export function CreateGroupForm() {
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="eventDate" className="field-label">
-              Data <span className="font-normal text-foreground/60">(opcional)</span>
+              Data <span className="font-normal text-foreground/70">(opcional)</span>
             </label>
             <input
               id="eventDate"
@@ -241,7 +242,7 @@ export function CreateGroupForm() {
           <div>
             <label htmlFor="budget" className="field-label">
               Valor sugerido{" "}
-              <span className="font-normal text-foreground/60">(opcional)</span>
+              <span className="font-normal text-foreground/70">(opcional)</span>
             </label>
             <input
               id="budget"
@@ -361,12 +362,12 @@ export function CreateGroupForm() {
             ))}
           </ul>
         ) : (
-          <p className="rounded-xl border border-dashed border-foreground/20 px-4 py-6 text-center text-sm text-foreground/60">
+          <p className="rounded-xl border border-dashed border-foreground/20 px-4 py-6 text-center text-sm text-foreground/70">
             Nenhum participante adicionado ainda.
           </p>
         )}
 
-        <p className="text-sm text-foreground/60">
+        <p className="text-sm text-foreground/70">
           {participants.length}{" "}
           {participants.length === 1 ? "participante" : "participantes"}
         </p>
@@ -376,7 +377,7 @@ export function CreateGroupForm() {
         <div>
           <h2 id="exclusions-title" className="text-lg font-semibold text-pine">
             Quem não pode se tirar{" "}
-            <span className="text-sm font-normal text-foreground/60">
+            <span className="text-sm font-normal text-foreground/70">
               (opcional)
             </span>
           </h2>
@@ -387,7 +388,7 @@ export function CreateGroupForm() {
         </div>
 
         {participants.length < 2 ? (
-          <p className="text-sm text-foreground/60">
+          <p className="text-sm text-foreground/70">
             Adicione os participantes para escolher os pares.
           </p>
         ) : (
@@ -458,7 +459,7 @@ export function CreateGroupForm() {
                 className="flex items-center justify-between gap-3 px-4 py-3"
               >
                 <span className="break-words">
-                  {pair[0]} <span className="text-foreground/50">e</span>{" "}
+                  {pair[0]} <span className="text-foreground/70">e</span>{" "}
                   {pair[1]}
                 </span>
                 <button
@@ -485,7 +486,14 @@ export function CreateGroupForm() {
       )}
 
       <button type="submit" disabled={isPending} className="btn-primary w-full">
-        {isPending ? "Sorteando..." : "Criar e sortear"}
+        {isPending ? (
+          <>
+            <Spinner />
+            <span>Sorteando...</span>
+          </>
+        ) : (
+          "Criar e sortear"
+        )}
       </button>
     </form>
   );

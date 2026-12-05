@@ -15,7 +15,7 @@ export function MyWishList({ slug, wishes, maxWishes }: MyWishListProps) {
         <h2 id="my-wishes-title" className="text-xl font-bold text-pine">
           Minha lista de desejos
         </h2>
-        <span className="text-sm text-foreground/60">
+        <span className="text-sm text-foreground/70">
           {wishes.length} de {maxWishes}
         </span>
       </div>
@@ -37,7 +37,7 @@ export function MyWishList({ slug, wishes, maxWishes }: MyWishListProps) {
       {wishes.length < maxWishes ? (
         <AddWishForm slug={slug} />
       ) : (
-        <p className="text-center text-sm text-foreground/60">
+        <p className="text-center text-sm text-foreground/70">
           Você chegou ao limite de {maxWishes} desejos. Remova um para
           adicionar outro.
         </p>

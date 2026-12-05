@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { redrawAction, type AdminFormState } from "@/app/admin/[token]/actions";
 import { FormMessage } from "@/components/FormMessage";
+import { Spinner } from "@/components/Spinner";
 
 interface RedrawPanelProps {
   token: string;
@@ -90,7 +91,14 @@ export function RedrawPanel({ token }: RedrawPanelProps) {
               disabled={isPending}
               className="btn-primary flex-1"
             >
-              {isPending ? "Sorteando..." : "Sim, refazer o sorteio"}
+              {isPending ? (
+                <>
+                  <Spinner />
+                  <span>Sorteando...</span>
+                </>
+              ) : (
+                "Sim, refazer o sorteio"
+              )}
             </button>
             <button
               type="button"

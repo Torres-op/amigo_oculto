@@ -60,7 +60,7 @@ export function VerifyCodeForm({
             placeholder="000000"
             className="field-input mt-2 text-center font-mono text-2xl tracking-[0.5em]"
           />
-          <p className="mt-2 text-sm text-foreground/60">
+          <p className="mt-2 text-sm text-foreground/70">
             O código vale por 10 minutos. Confira também a caixa de spam.
           </p>
         </div>

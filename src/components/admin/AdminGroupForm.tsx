@@ -57,7 +57,7 @@ export function AdminGroupForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="admin-event-date" className="field-label">
-            Data <span className="font-normal text-foreground/60">(opcional)</span>
+            Data <span className="font-normal text-foreground/70">(opcional)</span>
           </label>
           <input
             id="admin-event-date"
@@ -70,7 +70,7 @@ export function AdminGroupForm({
         <div>
           <label htmlFor="admin-budget" className="field-label">
             Valor sugerido{" "}
-            <span className="font-normal text-foreground/60">(opcional)</span>
+            <span className="font-normal text-foreground/70">(opcional)</span>
           </label>
           <input
             id="admin-budget"

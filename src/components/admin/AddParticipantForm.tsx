@@ -59,7 +59,7 @@ export function AddParticipantForm({
       <div>
         <label htmlFor="new-participant-exclusion" className="field-label">
           Não pode tirar nem ser tirado por{" "}
-          <span className="font-normal text-foreground/60">(opcional)</span>
+          <span className="font-normal text-foreground/70">(opcional)</span>
         </label>
         <select
           id="new-participant-exclusion"

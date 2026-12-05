@@ -71,7 +71,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
         <div>
           <label htmlFor={`note-${wish.id}`} className="field-label">
             Observação{" "}
-            <span className="font-normal text-foreground/60">(opcional)</span>
+            <span className="font-normal text-foreground/70">(opcional)</span>
           </label>
           <textarea
             id={`note-${wish.id}`}
@@ -110,7 +110,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
               <span className="text-sm font-medium">Remover este desejo?</span>
               <SubmitButton
                 pendingLabel="Removendo..."
-                className="rounded-lg bg-wine px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-wine px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 Sim, remover
               </SubmitButton>

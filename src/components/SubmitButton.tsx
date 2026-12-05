@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { Spinner } from "@/components/Spinner";
 
 interface SubmitButtonProps {
   children: ReactNode;
@@ -23,7 +24,14 @@ export function SubmitButton({
       aria-disabled={pending}
       className={className}
     >
-      {pending ? pendingLabel : children}
+      {pending ? (
+        <>
+          <Spinner />
+          <span>{pendingLabel}</span>
+        </>
+      ) : (
+        children
+      )}
     </button>
   );
 }

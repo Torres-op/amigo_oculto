@@ -18,6 +18,7 @@ import {
   MAX_WISH_TITLE_LENGTH,
   isHttpUrl,
 } from "@/lib/validation";
+import { Spinner } from "@/components/Spinner";
 
 interface AddWishFormProps {
   slug: string;
@@ -154,7 +155,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
             role="radio"
             aria-checked={type === value}
             onClick={() => setType(value)}
-            className={`min-h-11 rounded-lg text-sm font-semibold transition-colors ${type === value ? "bg-white text-wine shadow-sm" : "text-foreground/60 hover:text-foreground"}`}
+            className={`min-h-11 rounded-lg text-sm font-semibold transition-colors ${type === value ? "bg-white text-wine shadow-sm" : "text-foreground/70 hover:text-foreground"}`}
           >
             {label}
           </button>
@@ -189,13 +190,20 @@ export function AddWishForm({ slug }: AddWishFormProps) {
                 disabled={preview.status === "loading" || !url.trim()}
                 className="btn-secondary shrink-0"
               >
-                {preview.status === "loading" ? "Buscando..." : "Buscar"}
+                {preview.status === "loading" ? (
+                  <>
+                    <Spinner />
+                    <span className="sr-only sm:not-sr-only">Buscando...</span>
+                  </>
+                ) : (
+                  "Buscar"
+                )}
               </button>
             </div>
           </div>
 
           {preview.status === "loading" && (
-            <p role="status" className="text-sm text-foreground/60">
+            <p role="status" className="text-sm text-foreground/70">
               Carregando a prévia do produto...
             </p>
           )}
@@ -266,7 +274,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
           <div>
             <label htmlFor="wish-note" className="field-label">
               Observação{" "}
-              <span className="font-normal text-foreground/60">(opcional)</span>
+              <span className="font-normal text-foreground/70">(opcional)</span>
             </label>
             <textarea
               id="wish-note"
