@@ -121,7 +121,7 @@ MONGODB_URI=mongodb://127.0.0.1:27017/amigo-secreto
 npm test
 ```
 
-Os testes de integração com o MongoDB são pulados por padrão. Para rodá-los, suba o banco e informe `MONGODB_TEST_URI`. O banco indicado é apagado no início e no fim dos testes, então use um nome exclusivo para testes.
+Os testes de integração com o MongoDB são pulados por padrão. Para rodá-los, suba o banco e informe `MONGODB_TEST_URI`. Cada arquivo de teste usa um banco derivado desse nome (ex.: `amigo-secreto-test-entry`) e esvazia as coleções no início e no fim, então use um nome exclusivo para testes.
 
 ```bash
 docker compose up -d mongo

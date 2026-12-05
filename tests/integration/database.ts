@@ -5,7 +5,7 @@ import { OtpCode } from "@/models/OtpCode";
 import { Participant } from "@/models/Participant";
 
 export const testUri = process.env.MONGODB_TEST_URI;
-export const HOOK_TIMEOUT_MS = 30_000;
+export const HOOK_TIMEOUT_MS = 60_000;
 
 function withDatabaseSuffix(uri: string, suffix: string): string {
   const url = new URL(uri);
@@ -14,6 +14,14 @@ function withDatabaseSuffix(uri: string, suffix: string): string {
   url.pathname = `/${baseName}-${suffix}`;
 
   return url.toString();
+}
+
+async function clearCollections(): Promise<void> {
+  await Promise.all([
+    Group.deleteMany({}),
+    Participant.deleteMany({}),
+    OtpCode.deleteMany({}),
+  ]);
 }
 
 export async function connectTestDatabase(suffix: string): Promise<void> {
@@ -25,11 +33,11 @@ export async function connectTestDatabase(suffix: string): Promise<void> {
   process.env.JWT_SECRET ??= "integration-test-secret-with-32-characters";
 
   await connectToDatabase();
-  await mongoose.connection.dropDatabase();
   await Promise.all([Group.init(), Participant.init(), OtpCode.init()]);
+  await clearCollections();
 }
 
 export async function disconnectTestDatabase(): Promise<void> {
-  await mongoose.connection.dropDatabase();
+  await clearCollections();
   await mongoose.disconnect();
 }
