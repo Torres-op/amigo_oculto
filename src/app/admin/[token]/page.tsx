@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CopyButton } from "@/components/CopyButton";
+import { GroupCreatedSuccess } from "@/components/GroupCreatedSuccess";
 import { LoadingCard, PageShell } from "@/components/PageShell";
 import {
   WhatsAppShareLink,
@@ -20,7 +21,7 @@ import {
   type AdminExclusionPair,
 } from "@/lib/admin";
 import { MIN_PARTICIPANTS } from "@/lib/draw";
-import { getAppUrl, publicGroupPath } from "@/lib/url";
+import { adminPath, getAppUrl, publicGroupPath } from "@/lib/url";
 
 export const metadata: Metadata = {
   title: "Painel do organizador",
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
 };
 
 type AdminPageProps = PageProps<"/admin/[token]">;
+
+const ADMIN_TITLE_ID = "admin-title";
 
 function LockIcon() {
   return (
@@ -62,8 +65,8 @@ function ExclusionPairs({ pairs }: { pairs: AdminExclusionPair[] }) {
           Quem não pode se tirar
         </h2>
         <p className="mt-2 text-[0.9375rem] leading-normal text-pretty text-holly-deep">
-          A regra vale nos dois sentidos e continua valendo se você refizer o
-          sorteio.
+          A regra vale nos dois sentidos. Os pares são definidos na criação do
+          grupo. Ao refazer o sorteio, eles continuam valendo.
         </p>
       </div>
 
@@ -77,7 +80,7 @@ function ExclusionPairs({ pairs }: { pairs: AdminExclusionPair[] }) {
           ))}
         </ul>
       ) : (
-        <p className="rounded-2xl border-2 border-dashed border-holly px-4 py-6 text-center text-[0.9375rem] text-pretty text-holly-deep">
+        <p className="tin-empty">
           Nenhum par cadastrado. Qualquer pessoa pode tirar qualquer outra.
         </p>
       )}
@@ -85,8 +88,8 @@ function ExclusionPairs({ pairs }: { pairs: AdminExclusionPair[] }) {
   );
 }
 
-async function AdminContent({ params }: Pick<AdminPageProps, "params">) {
-  const { token } = await params;
+async function AdminContent({ params, searchParams }: AdminPageProps) {
+  const [{ token }, query] = await Promise.all([params, searchParams]);
   await connection();
 
   const group = await findGroupByAdminToken(token);
@@ -96,47 +99,69 @@ async function AdminContent({ params }: Pick<AdminPageProps, "params">) {
   }
 
   const [participants, appUrl] = await Promise.all([
-    listAdminParticipants(group.id),
+    listAdminParticipants(group.id, new Date()),
     getAppUrl(),
   ]);
   const publicUrl = `${appUrl}${publicGroupPath(group.slug)}`;
   const shareMessage = groupInviteMessage(group.name, publicUrl);
   const exclusionPairs = listExclusionPairNames(group.exclusions, participants);
+  const isNewGroup = query.novo === "1";
+  const AdminTitle = isNewGroup ? "h2" : "h1";
 
   return (
     <>
-      <header className="flex flex-col gap-5">
-        <h1 className="text-3xl font-semibold text-balance break-words text-holly sm:text-4xl">
+      {isNewGroup && (
+        <GroupCreatedSuccess
+          groupName={group.name}
+          publicUrl={publicUrl}
+          adminUrl={`${appUrl}${adminPath(token)}`}
+          closeHref={adminPath(token)}
+          focusAfterCloseId={ADMIN_TITLE_ID}
+        />
+      )}
+
+      <header
+        className={`flex flex-col gap-5 ${isNewGroup ? "border-t-2 border-biscuit pt-8" : ""}`}
+      >
+        <AdminTitle
+          id={ADMIN_TITLE_ID}
+          tabIndex={-1}
+          className="text-3xl font-semibold text-balance break-words text-holly outline-none sm:text-4xl"
+        >
           Painel do organizador
-        </h1>
-        <div className="flex items-start gap-3 rounded-2xl bg-biscuit px-4 py-3.5">
-          <LockIcon />
-          <p className="text-[0.9375rem] leading-normal text-pretty text-ink">
-            <strong className="font-semibold text-berry">
-              Este link é só seu.
-            </strong>{" "}
-            Não compartilhe com os participantes. Aqui você
-            gerencia o grupo, mas os pares sorteados continuam em segredo.
-          </p>
-        </div>
+        </AdminTitle>
+        {!isNewGroup && (
+          <div className="flex items-start gap-3 rounded-2xl bg-biscuit px-4 py-3.5">
+            <LockIcon />
+            <p className="text-[0.9375rem] leading-normal text-pretty text-ink">
+              <strong className="font-semibold text-berry">
+                Este link é só seu.
+              </strong>{" "}
+              Não compartilhe com os participantes. Aqui você gerencia o grupo,
+              mas os pares sorteados continuam em segredo.
+            </p>
+          </div>
+        )}
       </header>
 
-      <section
-        className="flex flex-col gap-4 border-t-2 border-biscuit pt-8"
-        aria-labelledby="public-link-title"
-      >
-        <h2
-          id="public-link-title"
-          className="text-2xl font-semibold text-balance text-holly"
+      {!isNewGroup && (
+        <section
+          className="flex flex-col gap-4 border-t-2 border-biscuit pt-8"
+          aria-labelledby="public-link-title"
         >
-          Link para a família
-        </h2>
-        <LinkField value={publicUrl} label="Link para a família" />
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <CopyButton value={publicUrl} label="Copiar link" />
-          <WhatsAppShareLink message={shareMessage} />
-        </div>
-      </section>
+          <h2
+            id="public-link-title"
+            className="text-2xl font-semibold text-balance text-holly"
+          >
+            Link para a família
+          </h2>
+          <LinkField value={publicUrl} label="Link para a família" />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <CopyButton value={publicUrl} label="Copiar link" />
+            <WhatsAppShareLink message={shareMessage} />
+          </div>
+        </section>
+      )}
 
       <AdminParticipantList
         token={token}
@@ -162,11 +187,11 @@ async function AdminContent({ params }: Pick<AdminPageProps, "params">) {
   );
 }
 
-export default function AdminPage({ params }: AdminPageProps) {
+export default function AdminPage({ params, searchParams }: AdminPageProps) {
   return (
     <PageShell size="lg">
       <Suspense fallback={<LoadingCard />}>
-        <AdminContent params={params} />
+        <AdminContent params={params} searchParams={searchParams} />
       </Suspense>
     </PageShell>
   );

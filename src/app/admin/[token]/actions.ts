@@ -6,6 +6,7 @@ import {
   findGroupByAdminToken,
   redrawGroup,
   releaseParticipant,
+  releaseParticipantReservation,
   removeParticipantFromDraw,
   updateGroupDetails,
   type AdminGroup,
@@ -115,6 +116,24 @@ export async function releaseParticipantAction(
     return {
       status: "success",
       message: "Nome liberado. Ele voltou para a lista do link público.",
+    };
+  });
+}
+
+export async function releaseReservationAction(
+  token: string,
+  participantId: string,
+): Promise<AdminFormState> {
+  return withAdminGroup(token, "release reservation", async (group) => {
+    if (!(await releaseParticipantReservation(group.id, participantId))) {
+      return error(
+        "Essa reserva já terminou ou a pessoa já entrou. Atualize a página.",
+      );
+    }
+
+    return {
+      status: "success",
+      message: "Reserva liberada. O nome voltou para a lista do link público.",
     };
   });
 }

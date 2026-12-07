@@ -1,9 +1,10 @@
 "use server";
 
+import { RedirectType, redirect } from "next/navigation";
 import { FAMILY_GROUP_NAME } from "@/lib/brand";
 import { DrawError } from "@/lib/draw";
 import { createGroupWithDraw } from "@/lib/groups";
-import { adminPath, getAppUrl, publicGroupPath } from "@/lib/url";
+import { adminPath } from "@/lib/url";
 import {
   MIN_GROUP_PARTICIPANTS,
   createGroupSchema,
@@ -30,12 +31,6 @@ export type CreateGroupState =
       status: "error";
       message: string;
       fieldErrors: FieldErrors<CreateGroupField>;
-    }
-  | {
-      status: "success";
-      groupName: string;
-      publicUrl: string;
-      adminUrl: string;
     };
 
 function readText(formData: FormData, key: string): string {
@@ -100,16 +95,10 @@ export async function createGroupAction(
     };
   }
 
-  try {
-    const group = await createGroupWithDraw(parsed.data);
-    const appUrl = await getAppUrl();
+  let adminToken: string;
 
-    return {
-      status: "success",
-      groupName: group.name,
-      publicUrl: `${appUrl}${publicGroupPath(group.slug)}`,
-      adminUrl: `${appUrl}${adminPath(group.adminToken)}`,
-    };
+  try {
+    ({ adminToken } = await createGroupWithDraw(parsed.data));
   } catch (error) {
     if (error instanceof DrawError) {
       return {
@@ -128,4 +117,6 @@ export async function createGroupAction(
       fieldErrors: {},
     };
   }
+
+  redirect(`${adminPath(adminToken)}?novo=1`, RedirectType.replace);
 }

@@ -11,7 +11,7 @@ import {
 import { sendEmail } from "@/lib/email";
 import { drawChangedEmail } from "@/lib/email-templates";
 import { compareNames, maskEmail } from "@/lib/format";
-import { isValidObjectId } from "@/lib/participants";
+import { isValidObjectId, releaseReservation } from "@/lib/participants";
 import { hashToken } from "@/lib/tokens";
 import {
   MAX_GROUP_PARTICIPANTS,
@@ -37,6 +37,7 @@ export interface AdminParticipant {
   id: string;
   name: string;
   claimed: boolean;
+  reservationActive: boolean;
   maskedEmail: string | null;
 }
 
@@ -105,11 +106,12 @@ export const findGroupByAdminToken = cache(
 
 export async function listAdminParticipants(
   groupId: string,
+  now: Date = new Date(),
 ): Promise<AdminParticipant[]> {
   await connectToDatabase();
 
   const participants = await Participant.find({ groupId })
-    .select("name claimed email")
+    .select("name claimed email pendingClaimUntil")
     .lean();
 
   return participants
@@ -117,6 +119,10 @@ export async function listAdminParticipants(
       id: participant._id.toString(),
       name: participant.name,
       claimed: participant.claimed,
+      reservationActive:
+        !participant.claimed &&
+        participant.pendingClaimUntil != null &&
+        participant.pendingClaimUntil.getTime() > now.getTime(),
       maskedEmail: participant.email ? maskEmail(participant.email) : null,
     }))
     .sort((first, second) => compareNames(first.name, second.name));
@@ -239,6 +245,34 @@ export async function updateGroupDetails(
     },
     { runValidators: true },
   );
+}
+
+export async function releaseParticipantReservation(
+  groupId: string,
+  participantId: string,
+  now: Date = new Date(),
+): Promise<boolean> {
+  if (!isValidObjectId(participantId)) {
+    return false;
+  }
+
+  await connectToDatabase();
+
+  const reserved = await Participant.exists({
+    _id: participantId,
+    groupId,
+    claimed: false,
+    pendingClaimUntil: { $gt: now },
+  });
+
+  if (!reserved) {
+    return false;
+  }
+
+  await releaseReservation(groupId, participantId);
+  await OtpCode.deleteMany({ participantId });
+
+  return true;
 }
 
 export async function releaseParticipant(

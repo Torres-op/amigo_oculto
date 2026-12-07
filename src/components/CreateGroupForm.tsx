@@ -6,13 +6,13 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { createGroupAction, type CreateGroupState } from "@/app/criar/actions";
 import { ErrorIcon, FieldError } from "@/components/FieldError";
-import { GroupCreatedSuccess } from "@/components/GroupCreatedSuccess";
 import { formatBudgetInput } from "@/lib/budget";
 import {
   MAX_GROUP_PARTICIPANTS,
@@ -23,15 +23,138 @@ import {
   normalizeName,
 } from "@/lib/validation";
 import { Spinner } from "@/components/Spinner";
+import { DRAFT_STORAGE_KEY } from "@/lib/draft";
 
 type ExclusionPair = [string, string];
 
 type ResolvedFields = Partial<Record<CreateGroupField, CreateGroupState>>;
 
+interface CreateGroupDraft {
+  participants: string[];
+  exclusions: ExclusionPair[];
+  budget: string;
+}
+
 const initialState: CreateGroupState = { status: "idle" };
+
+const BULK_SEPARATOR = /[\n,;]+/;
 
 function pairKey([first, second]: ExclusionPair): string {
   return [normalizeName(first), normalizeName(second)].sort().join("\u0000");
+}
+
+function serializeDraft(draft: CreateGroupDraft): string {
+  return JSON.stringify(draft);
+}
+
+function parseDraft(raw: string): CreateGroupDraft | null {
+  let value: unknown;
+
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+
+  const record = value as Record<string, unknown>;
+  const names = new Map<string, string>();
+
+  if (Array.isArray(record.participants)) {
+    for (const item of record.participants) {
+      if (typeof item !== "string" || names.size >= MAX_GROUP_PARTICIPANTS) {
+        continue;
+      }
+
+      const cleaned = cleanName(item);
+
+      const key = normalizeName(cleaned);
+
+      if (
+        cleaned &&
+        cleaned.length <= MAX_PARTICIPANT_NAME_LENGTH &&
+        !names.has(key)
+      ) {
+        names.set(key, cleaned);
+      }
+    }
+  }
+
+  const pairs = new Map<string, ExclusionPair>();
+
+  if (Array.isArray(record.exclusions)) {
+    for (const item of record.exclusions) {
+      if (!Array.isArray(item) || item.length !== 2) {
+        continue;
+      }
+
+      const [first, second] = item;
+
+      if (typeof first !== "string" || typeof second !== "string") {
+        continue;
+      }
+
+      const firstName = names.get(normalizeName(first));
+      const secondName = names.get(normalizeName(second));
+
+      if (!firstName || !secondName || firstName === secondName) {
+        continue;
+      }
+
+      const pair: ExclusionPair = [firstName, secondName];
+
+      pairs.set(pairKey(pair), pair);
+    }
+  }
+
+  const budget =
+    typeof record.budget === "string" ? formatBudgetInput(record.budget) : "";
+  const draft: CreateGroupDraft = {
+    participants: [...names.values()],
+    exclusions: [...pairs.values()],
+    budget,
+  };
+
+  if (
+    draft.participants.length === 0 &&
+    draft.exclusions.length === 0 &&
+    !draft.budget
+  ) {
+    return null;
+  }
+
+  return draft;
+}
+
+function readDraft(): CreateGroupDraft | null {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+
+    return raw ? parseDraft(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(draft: CreateGroupDraft) {
+  try {
+    if (
+      draft.participants.length === 0 &&
+      draft.exclusions.length === 0 &&
+      !draft.budget
+    ) {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(DRAFT_STORAGE_KEY, serializeDraft(draft));
+    }
+  } catch {}
+}
+
+function subscribeToNothing() {
+  return () => {};
 }
 
 interface CreateGroupFormProps {
@@ -39,24 +162,91 @@ interface CreateGroupFormProps {
 }
 
 export function CreateGroupForm({ header }: CreateGroupFormProps) {
+  const isClient = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+
+  return (
+    <CreateGroupFormBody
+      key={isClient ? "client" : "server"}
+      header={header}
+      initialDraft={isClient ? readDraft() : null}
+      canPersist={isClient}
+    />
+  );
+}
+
+interface CreateGroupFormBodyProps extends CreateGroupFormProps {
+  initialDraft: CreateGroupDraft | null;
+  canPersist: boolean;
+}
+
+function CreateGroupFormBody({
+  header,
+  initialDraft,
+  canPersist,
+}: CreateGroupFormBodyProps) {
   const [state, formAction, isPending] = useActionState(
     createGroupAction,
     initialState,
   );
-  const [budget, setBudget] = useState("");
-  const [participants, setParticipants] = useState<string[]>([]);
+  const [budget, setBudget] = useState(initialDraft?.budget ?? "");
+  const [participants, setParticipants] = useState<string[]>(
+    initialDraft?.participants ?? [],
+  );
   const [newParticipant, setNewParticipant] = useState("");
   const [bulkText, setBulkText] = useState("");
   const [isBulkOpen, setIsBulkOpen] = useState(false);
   const [participantsMessage, setParticipantsMessage] = useState("");
-  const [exclusions, setExclusions] = useState<ExclusionPair[]>([]);
+  const [exclusions, setExclusions] = useState<ExclusionPair[]>(
+    initialDraft?.exclusions ?? [],
+  );
   const [pairFirst, setPairFirst] = useState("");
   const [pairSecond, setPairSecond] = useState("");
   const [exclusionsMessage, setExclusionsMessage] = useState("");
   const [resolved, setResolved] = useState<ResolvedFields>({});
+  const [isDraftNoteOpen, setIsDraftNoteOpen] = useState(initialDraft !== null);
+  const [announcement, setAnnouncement] = useState("");
   const participantInputRef = useRef<HTMLInputElement>(null);
   const pairFirstRef = useRef<HTMLSelectElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
+  const removeButtonsRef = useRef(new Map<string, HTMLButtonElement>());
+  const pendingFocusRef = useRef<string | null>(null);
+  const savedDraftRef = useRef<string | null>(
+    initialDraft ? serializeDraft(initialDraft) : null,
+  );
+
+  useEffect(() => {
+    if (!canPersist) {
+      return;
+    }
+
+    const draft = { participants, exclusions, budget };
+    const serialized = serializeDraft(draft);
+
+    if (serialized === savedDraftRef.current) {
+      return;
+    }
+
+    savedDraftRef.current = serialized;
+    writeDraft(draft);
+  }, [canPersist, participants, exclusions, budget]);
+
+  useEffect(() => {
+    const target = pendingFocusRef.current;
+
+    if (target === null) {
+      return;
+    }
+
+    pendingFocusRef.current = null;
+
+    const button = target ? removeButtonsRef.current.get(target) : undefined;
+
+    (button ?? participantInputRef.current)?.focus();
+  }, [participants]);
 
   useEffect(() => {
     if (state.status !== "error") {
@@ -73,16 +263,6 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
       budgetRef.current?.focus();
     }
   }, [state]);
-
-  if (state.status === "success") {
-    return (
-      <GroupCreatedSuccess
-        groupName={state.groupName}
-        publicUrl={state.publicUrl}
-        adminUrl={state.adminUrl}
-      />
-    );
-  }
 
   const submittedErrors = state.status === "error" ? state.fieldErrors : {};
   const errorFields = Object.keys(submittedErrors) as CreateGroupField[];
@@ -172,13 +352,25 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
   }
 
   function handleAddBulk() {
-    addParticipants(bulkText.split(/\r?\n/));
+    addParticipants(
+      bulkText
+        .split(BULK_SEPARATOR)
+        .map((name) => name.trim())
+        .filter(Boolean),
+    );
     setBulkText("");
     setIsBulkOpen(false);
   }
 
   function handleRemoveParticipant(participant: string) {
     const key = normalizeName(participant);
+    const index = participants.findIndex(
+      (item) => normalizeName(item) === key,
+    );
+    const neighbor = participants[index + 1] ?? participants[index - 1];
+
+    pendingFocusRef.current = neighbor ? normalizeName(neighbor) : "";
+    setAnnouncement(`${participant} removido`);
 
     setParticipants((current) =>
       current.filter((item) => normalizeName(item) !== key),
@@ -251,14 +443,67 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
       setNewParticipant("");
     }
 
+    if (submitted.length < MIN_GROUP_PARTICIPANTS) {
+      setParticipantsMessage(
+        `Adicione pelo menos ${MIN_GROUP_PARTICIPANTS} participantes.`,
+      );
+      participantInputRef.current?.focus();
+      return;
+    }
+
     const formData = new FormData(event.currentTarget);
     formData.set("participants", JSON.stringify(submitted));
     startTransition(() => formAction(formData));
   }
 
+  function handleStartOver() {
+    setParticipants([]);
+    setExclusions([]);
+    setBudget("");
+    setPairFirst("");
+    setPairSecond("");
+    setParticipantsMessage("");
+    setExclusionsMessage("");
+    setIsDraftNoteOpen(false);
+    participantInputRef.current?.focus();
+  }
+
   return (
     <>
       {header}
+      {isDraftNoteOpen && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-biscuit py-1.5 pr-1.5 pl-4"
+        >
+          <p className="py-2 text-[0.9375rem] font-semibold text-ink">
+            Recuperamos sua lista.
+          </p>
+          <div className="-ml-3 flex flex-wrap gap-1 sm:ml-0">
+            <button
+              type="button"
+              onClick={handleStartOver}
+              className="tin-btn-quiet text-berry hover:bg-parchment"
+            >
+              Começar do zero
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsDraftNoteOpen(false);
+                participantInputRef.current?.focus();
+              }}
+              aria-label="Fechar aviso"
+              className="tin-btn-quiet text-holly-deep hover:bg-parchment"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      )}
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-10" noValidate>
         <input
           type="hidden"
@@ -333,14 +578,21 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
           {isBulkOpen ? (
             <div>
               <label htmlFor="bulkParticipants" className="tin-field-label">
-                Cole os nomes, um por linha
+                Cole os nomes
               </label>
+              <p
+                id="bulkParticipants-hint"
+                className="mt-1 text-[0.9375rem] text-pretty text-holly-deep"
+              >
+                Um nome por linha ou separados por vírgula.
+              </p>
               <textarea
                 id="bulkParticipants"
                 rows={6}
                 value={bulkText}
                 onChange={(event) => setBulkText(event.target.value)}
-                placeholder={"Ana\nBruno\nCarla"}
+                placeholder={"Ana\nBruno, Carla"}
+                aria-describedby="bulkParticipants-hint"
                 className="tin-field-input mt-2"
               />
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
@@ -364,7 +616,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
             <button
               type="button"
               onClick={() => setIsBulkOpen(true)}
-              className="tin-link self-start text-[0.9375rem]"
+              className="tin-link-block self-start text-[0.9375rem]"
             >
               Colar vários nomes de uma vez
             </button>
@@ -381,6 +633,15 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
                     {participant}
                   </span>
                   <button
+                    ref={(node) => {
+                      const key = normalizeName(participant);
+
+                      if (node) {
+                        removeButtonsRef.current.set(key, node);
+                      } else {
+                        removeButtonsRef.current.delete(key);
+                      }
+                    }}
                     type="button"
                     onClick={() => handleRemoveParticipant(participant)}
                     aria-label={`Remover ${participant}`}
@@ -392,9 +653,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
               ))}
             </ul>
           ) : (
-            <p className="rounded-2xl border-2 border-dashed border-holly px-4 py-6 text-center text-[0.9375rem] text-holly-deep">
-              Nenhum participante adicionado ainda.
-            </p>
+            <p className="tin-empty">Nenhum participante adicionado ainda.</p>
           )}
         </section>
 
@@ -419,7 +678,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
           </div>
 
           {participants.length < 2 ? (
-            <p className="rounded-2xl bg-biscuit px-4 py-3 text-[0.9375rem] text-pretty text-holly-deep">
+            <p className="tin-empty">
               Adicione os participantes para escolher os pares.
             </p>
           ) : (
@@ -543,16 +802,24 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
               type="text"
               inputMode="numeric"
               autoComplete="off"
-              placeholder="R$ 100,00"
+              placeholder="Ex.: R$ 100,00"
               value={budget}
               onChange={(event) => {
                 setBudget(formatBudgetInput(event.target.value));
                 markResolved("budget");
               }}
               aria-invalid={fieldErrors.budget ? true : undefined}
-              aria-describedby={fieldErrors.budget ? "budget-error" : undefined}
+              aria-describedby={
+                fieldErrors.budget ? "budget-hint budget-error" : "budget-hint"
+              }
               className="tin-field-input mt-2 tabular-nums"
             />
+            <p
+              id="budget-hint"
+              className="mt-2 text-[0.9375rem] text-pretty text-holly-deep"
+            >
+              Deixe em branco para não sugerir um valor.
+            </p>
             <FieldError id="budget-error" message={fieldErrors.budget} />
           </div>
         </section>

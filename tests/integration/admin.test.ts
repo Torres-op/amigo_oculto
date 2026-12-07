@@ -6,6 +6,7 @@ import {
   listExclusionPairNames,
   redrawGroup,
   releaseParticipant,
+  releaseParticipantReservation,
   removeParticipantFromDraw,
   updateGroupDetails,
   type AdminGroup,
@@ -160,11 +161,74 @@ describe.skipIf(!testUri)("admin panel with MongoDB", () => {
       id: names.get("Ana"),
       name: "Ana",
       claimed: true,
+      reservationActive: false,
       maskedEmail: "ma***@gmail.com",
     });
     expect(participants[1].claimed).toBe(false);
     expect(serialized).not.toContain("maria@gmail.com");
     expect(serialized).not.toContain("receiver");
+  });
+
+  it("marks a participant with an active reservation as confirming", async () => {
+    const { names } = await snapshot(group.id);
+    const now = new Date("2026-12-01T12:00:00.000Z");
+
+    await Participant.updateOne(
+      { _id: names.get("Bruno") },
+      { $set: { pendingClaimUntil: new Date(now.getTime() + 60_000) } },
+    );
+    await Participant.updateOne(
+      { _id: names.get("Carla") },
+      { $set: { pendingClaimUntil: new Date(now.getTime() - 60_000) } },
+    );
+
+    const participants = await listAdminParticipants(group.id, now);
+    const status = Object.fromEntries(
+      participants.map((participant) => [
+        participant.name,
+        participant.reservationActive,
+      ]),
+    );
+
+    expect(status).toEqual({
+      Ana: false,
+      Bruno: true,
+      Carla: false,
+      Davi: false,
+    });
+  });
+
+  it("releases an active reservation without touching the draw", async () => {
+    const before = await snapshot(group.id);
+    const brunoId = before.names.get("Bruno")!;
+    const carlaId = before.names.get("Carla")!;
+    const now = new Date();
+
+    await Participant.updateOne(
+      { _id: brunoId },
+      { $set: { pendingClaimUntil: new Date(now.getTime() + 600_000) } },
+    );
+    await createOtp(brunoId, "bruno@example.com");
+
+    expect(await releaseParticipantReservation(group.id, brunoId, now)).toBe(
+      true,
+    );
+
+    const bruno = await Participant.findById(brunoId).lean();
+    const after = await snapshot(group.id);
+
+    expect(bruno).toMatchObject({ claimed: false, pendingClaimUntil: null });
+    expect(after.receivers).toEqual(before.receivers);
+    expect(await OtpCode.countDocuments({ participantId: brunoId })).toBe(0);
+    expect(await releaseParticipantReservation(group.id, brunoId, now)).toBe(
+      false,
+    );
+    expect(await releaseParticipantReservation(group.id, carlaId, now)).toBe(
+      false,
+    );
+    expect(await releaseParticipantReservation(group.id, "invalido", now)).toBe(
+      false,
+    );
   });
 
   it("names the exclusion pairs and skips removed participants", async () => {

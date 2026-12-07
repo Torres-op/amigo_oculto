@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { redrawAction, type AdminFormState } from "@/app/admin/[token]/actions";
 import { FormMessage } from "@/components/FormMessage";
 import { Spinner } from "@/components/Spinner";
@@ -10,6 +10,8 @@ interface RedrawPanelProps {
 }
 
 type Step = "idle" | "warning" | "final";
+
+type FocusRequest = "step" | "start" | "result" | null;
 
 function RedrawIcon() {
   return (
@@ -54,16 +56,44 @@ export function RedrawPanel({ token }: RedrawPanelProps) {
   const [step, setStep] = useState<Step>("idle");
   const [result, setResult] = useState<AdminFormState>({ status: "idle" });
   const [isPending, startTransition] = useTransition();
+  const startRef = useRef<HTMLButtonElement>(null);
+  const stepRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const focusRequestRef = useRef<FocusRequest>(null);
+
+  useEffect(() => {
+    const request = focusRequestRef.current;
+
+    if (!request) {
+      return;
+    }
+
+    focusRequestRef.current = null;
+
+    const target = {
+      step: stepRef,
+      start: startRef,
+      result: resultRef,
+    }[request].current;
+
+    target?.focus();
+  }, [step, result]);
+
+  function goTo(next: Step) {
+    focusRequestRef.current = next === "idle" ? "start" : "step";
+    setStep(next);
+  }
 
   function start() {
     setResult({ status: "idle" });
-    setStep("warning");
+    goTo("warning");
   }
 
   function execute() {
     startTransition(async () => {
       const response = await redrawAction(token);
 
+      focusRequestRef.current = "result";
       setResult(response);
       setStep("idle");
     });
@@ -88,10 +118,15 @@ export function RedrawPanel({ token }: RedrawPanelProps) {
         </p>
       </div>
 
-      <FormMessage state={result} />
+      {result.status !== "idle" && (
+        <div ref={resultRef} tabIndex={-1} className="rounded-xl outline-none">
+          <FormMessage state={result} />
+        </div>
+      )}
 
       {step === "idle" && (
         <button
+          ref={startRef}
           type="button"
           onClick={start}
           className="tin-btn-berry sm:self-start"
@@ -101,26 +136,39 @@ export function RedrawPanel({ token }: RedrawPanelProps) {
       )}
 
       {step === "warning" && (
-        <div className="flex flex-col gap-3 rounded-xl bg-biscuit p-4">
-          <p className="flex items-start gap-2 font-semibold text-berry">
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby="redraw-warning-title"
+          aria-describedby="redraw-warning-text"
+          className="flex flex-col gap-3 rounded-xl bg-biscuit p-4 tin-focus"
+        >
+          <p
+            id="redraw-warning-title"
+            className="flex items-start gap-2 font-semibold text-berry"
+          >
             <WarningIcon />
             Atenção
           </p>
-          <p className="text-[0.9375rem] leading-normal text-pretty text-ink">
+          <p
+            id="redraw-warning-text"
+            className="text-[0.9375rem] leading-normal text-pretty text-ink"
+          >
             Todos que já viram seu amigo secreto serão avisados por e-mail de
             que ele mudou.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
-              onClick={() => setStep("final")}
+              onClick={() => goTo("final")}
               className="tin-btn-berry flex-1"
             >
               Entendi, continuar
             </button>
             <button
               type="button"
-              onClick={() => setStep("idle")}
+              onClick={() => goTo("idle")}
               className="tin-btn-secondary flex-1"
             >
               Cancelar
@@ -130,8 +178,17 @@ export function RedrawPanel({ token }: RedrawPanelProps) {
       )}
 
       {step === "final" && (
-        <div className="flex flex-col gap-3 rounded-xl bg-biscuit p-4">
-          <p className="flex items-start gap-2 font-semibold text-pretty text-berry">
+        <div
+          ref={stepRef}
+          tabIndex={-1}
+          role="group"
+          aria-labelledby="redraw-final-title"
+          className="flex flex-col gap-3 rounded-xl bg-biscuit p-4 tin-focus"
+        >
+          <p
+            id="redraw-final-title"
+            className="flex items-start gap-2 font-semibold text-pretty text-berry"
+          >
             <WarningIcon />
             Tem certeza? Essa ação não pode ser desfeita.
           </p>
@@ -153,7 +210,7 @@ export function RedrawPanel({ token }: RedrawPanelProps) {
             </button>
             <button
               type="button"
-              onClick={() => setStep("idle")}
+              onClick={() => goTo("idle")}
               disabled={isPending}
               className="tin-btn-secondary flex-1 disabled:cursor-not-allowed"
             >

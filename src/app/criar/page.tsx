@@ -15,7 +15,7 @@ export default function CreateGroupPage() {
           <>
             <Link
               href="/"
-              className="tin-link inline-flex items-center gap-1.5 self-start text-[0.9375rem]"
+              className="tin-link-block gap-1.5 self-start text-[0.9375rem]"
             >
               <svg
                 aria-hidden="true"

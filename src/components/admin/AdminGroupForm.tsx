@@ -47,11 +47,18 @@ export function AdminGroupForm({ token, budget }: AdminGroupFormProps) {
           type="text"
           inputMode="numeric"
           autoComplete="off"
-          placeholder="R$ 100,00"
+          placeholder="Ex.: R$ 100,00"
           value={value}
           onChange={(event) => setValue(formatBudgetInput(event.target.value))}
+          aria-describedby="admin-budget-hint"
           className="tin-field-input mt-2 tabular-nums"
         />
+        <p
+          id="admin-budget-hint"
+          className="mt-2 text-[0.9375rem] text-pretty text-holly-deep"
+        >
+          Deixe em branco para não sugerir um valor.
+        </p>
       </div>
 
       <FormMessage state={state} />

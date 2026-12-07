@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { CopyButton } from "@/components/CopyButton";
+import { DRAFT_STORAGE_KEY } from "@/lib/draft";
 import {
   WhatsAppShareLink,
   groupInviteMessage,
@@ -12,6 +14,8 @@ interface GroupCreatedSuccessProps {
   groupName: string;
   publicUrl: string;
   adminUrl: string;
+  closeHref: string;
+  focusAfterCloseId: string;
 }
 
 function Sparkle({ className }: { className: string }) {
@@ -61,18 +65,38 @@ function ArrowIcon() {
   );
 }
 
+function clearDraft() {
+  try {
+    window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {}
+}
+
 export function GroupCreatedSuccess({
   groupName,
   publicUrl,
   adminUrl,
+  closeHref,
+  focusAfterCloseId,
 }: GroupCreatedSuccessProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const closingRef = useRef(false);
   const shareMessage = groupInviteMessage(groupName, publicUrl);
   const selfMessage = `Meu link de organizador do amigo secreto ${groupName} (não compartilhe): ${adminUrl}`;
 
   useEffect(() => {
+    clearDraft();
     titleRef.current?.focus();
-  }, []);
+
+    return () => {
+      if (!closingRef.current) {
+        return;
+      }
+
+      window.setTimeout(() => {
+        document.getElementById(focusAfterCloseId)?.focus();
+      }, 0);
+    };
+  }, [focusAfterCloseId]);
 
   return (
     <section className="flex flex-col gap-8" aria-labelledby="success-title">
@@ -101,9 +125,11 @@ export function GroupCreatedSuccess({
             Seu link secreto de organizador
           </h2>
           <p className="mt-1 text-[0.9375rem] leading-normal text-pretty text-ink">
-            Guarde este link em um lugar seguro e não compartilhe com ninguém.
-            Ele dá acesso ao painel do grupo e{" "}
-            <strong className="text-berry">não será mostrado de novo</strong>.
+            <strong className="text-berry">
+              Guarde o endereço desta página: ele é o seu link de organizador.
+            </strong>{" "}
+            Salve nos favoritos ou mande para você mesmo, e não compartilhe com
+            ninguém. É por ele que você volta a este painel.
           </p>
         </div>
         <LinkField value={adminUrl} label="Seu link secreto de organizador" />
@@ -119,13 +145,6 @@ export function GroupCreatedSuccess({
             className="tin-btn-whatsapp text-center"
           />
         </div>
-        <a
-          href={adminUrl}
-          className="tin-link inline-flex items-center gap-1.5 self-start text-[0.9375rem]"
-        >
-          Abrir meu painel
-          <ArrowIcon />
-        </a>
       </div>
 
       <div className="tin-panel flex flex-col gap-4">
@@ -145,19 +164,27 @@ export function GroupCreatedSuccess({
             label="Copiar link"
             className="tin-btn-secondary"
           />
-          <WhatsAppShareLink
-            message={shareMessage}
-            className="tin-btn-whatsapp"
-          />
+          <WhatsAppShareLink message={shareMessage} />
         </div>
         <a
           href={publicUrl}
-          className="tin-link inline-flex items-center gap-1.5 self-start text-[0.9375rem]"
+          className="tin-link-block gap-1.5 self-start text-[0.9375rem]"
         >
           Abrir o link e escolher meu nome
           <ArrowIcon />
         </a>
       </div>
+
+      <Link
+        href={closeHref}
+        replace
+        onClick={() => {
+          closingRef.current = true;
+        }}
+        className="tin-link-block self-center text-[0.9375rem]"
+      >
+        Fechar aviso
+      </Link>
     </section>
   );
 }
