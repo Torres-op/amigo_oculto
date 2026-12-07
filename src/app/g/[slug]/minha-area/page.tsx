@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LoadingCard, PageShell } from "@/components/PageShell";
 import { getCurrentParticipant } from "@/lib/participants";
-import { publicGroupPath } from "@/lib/url";
+import { getAppUrl, publicGroupPath } from "@/lib/url";
 import { getReceiverView, toWishView } from "@/lib/wishes";
 import { MAX_WISHES } from "@/models/Participant";
 import { MyAreaView } from "./MyAreaView";
@@ -22,13 +22,16 @@ async function MyAreaContent({ params }: Pick<MyAreaPageProps, "params">) {
   const current = await getCurrentParticipant(slug);
 
   if (!current) {
-    redirect(publicGroupPath(slug));
+    redirect(`${publicGroupPath(slug)}/voltar?de=minha-area`);
   }
 
   const { group, participant } = current;
-  const receiver = participant.receiverId
-    ? await getReceiverView(group.id, participant.receiverId)
-    : null;
+  const [receiver, appUrl] = await Promise.all([
+    participant.receiverId
+      ? getReceiverView(group.id, participant.receiverId)
+      : null,
+    getAppUrl(),
+  ]);
 
   return (
     <MyAreaView
@@ -37,6 +40,7 @@ async function MyAreaContent({ params }: Pick<MyAreaPageProps, "params">) {
       receiver={receiver}
       wishes={participant.wishes.map(toWishView)}
       maxWishes={MAX_WISHES}
+      publicUrl={`${appUrl}${publicGroupPath(group.slug)}`}
     />
   );
 }

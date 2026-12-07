@@ -43,6 +43,15 @@ function SealIcon() {
   );
 }
 
+function PointerVerb() {
+  return (
+    <>
+      <span className="pointer-fine:hidden">Toque</span>
+      <span className="hidden pointer-fine:inline">Clique</span>
+    </>
+  );
+}
+
 export function RevealCard({ receiverName, children }: RevealCardProps) {
   const [revealed, setRevealed] = useState(false);
   const longestWord = Math.max(
@@ -58,8 +67,8 @@ export function RevealCard({ receiverName, children }: RevealCardProps) {
         aria-pressed={revealed}
         aria-label={
           revealed
-            ? `Você tirou ${receiverName}. Toque para esconder.`
-            : "Toque para revelar quem você tirou"
+            ? `Você tirou ${receiverName}. Esconder o nome`
+            : "Revelar quem você tirou"
         }
         className="group block w-full rounded-card tin-focus perspective-distant"
       >
@@ -71,7 +80,7 @@ export function RevealCard({ receiverName, children }: RevealCardProps) {
               <SealIcon />
               <span className="flex flex-col items-center gap-1.5">
                 <span className="font-display text-[1.75rem] leading-tight font-semibold text-balance sm:text-3xl">
-                  Toque para revelar seu amigo secreto
+                  <PointerVerb /> para revelar seu amigo secreto
                 </span>
                 <span className="text-[0.9375rem] text-snow">
                   Confira se ninguém está olhando
@@ -97,7 +106,7 @@ export function RevealCard({ receiverName, children }: RevealCardProps) {
                 </span>
               </span>
               <span className="text-[0.9375rem] text-holly-deep">
-                Toque para esconder
+                <PointerVerb /> para esconder
               </span>
             </span>
           </span>

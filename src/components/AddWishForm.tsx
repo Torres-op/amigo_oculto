@@ -220,22 +220,29 @@ export function AddWishForm({
 
   return (
     <form action={formAction} className="tin-panel flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-3">
-        <h3
-          ref={headingRef}
-          tabIndex={-1}
-          className="font-display text-xl font-semibold text-holly outline-none"
-        >
-          Adicionar desejo
-        </h3>
-        {collapsible && (
-          <button
-            type="button"
-            onClick={closeForm}
-            className="tin-btn-quiet -mr-3 text-holly-deep"
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-3">
+          <h3
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-display text-xl font-semibold text-holly outline-none"
           >
-            Cancelar
-          </button>
+            Adicionar desejo
+          </h3>
+          {collapsible && (
+            <button
+              type="button"
+              onClick={closeForm}
+              className="tin-btn-quiet -mr-3 text-holly-deep"
+            >
+              Cancelar
+            </button>
+          )}
+        </div>
+        {!collapsible && (
+          <p className="text-[0.9375rem] leading-normal text-pretty text-holly-deep">
+            Quem tirou você vai ver esta lista.
+          </p>
         )}
       </div>
 

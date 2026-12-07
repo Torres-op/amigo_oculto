@@ -8,13 +8,16 @@ interface MyWishListProps {
   maxWishes: number;
 }
 
+const HEADING_ID = "my-wishes-title";
+
 export function MyWishList({ slug, wishes, maxWishes }: MyWishListProps) {
   return (
-    <section className="flex flex-col gap-5" aria-labelledby="my-wishes-title">
+    <section className="flex flex-col gap-5" aria-labelledby={HEADING_ID}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2
-          id="my-wishes-title"
-          className="text-2xl font-semibold text-balance text-holly"
+          id={HEADING_ID}
+          tabIndex={-1}
+          className="text-2xl font-semibold text-balance text-holly outline-none"
         >
           Minha lista de desejos
         </h2>
@@ -23,15 +26,11 @@ export function MyWishList({ slug, wishes, maxWishes }: MyWishListProps) {
         </span>
       </div>
 
-      {wishes.length === 0 ? (
-        <p className="rounded-2xl border-2 border-dashed border-tinsel-ink bg-biscuit px-4 py-6 text-center text-[0.9375rem] leading-normal text-pretty text-holly-deep">
-          Você ainda não adicionou desejos. Quem tirou você vai ver esta lista.
-        </p>
-      ) : (
+      {wishes.length > 0 && (
         <ul className="tin-list">
           {wishes.map((wish) => (
             <li key={wish.id} className="p-4">
-              <EditableWish slug={slug} wish={wish} />
+              <EditableWish slug={slug} wish={wish} listHeadingId={HEADING_ID} />
             </li>
           ))}
         </ul>

@@ -62,7 +62,7 @@ export function WishCard({ wish, actions }: WishCardProps) {
             href={wish.url}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="tin-link mt-1 self-start text-[0.9375rem]"
+            className="tin-link-block self-start text-[0.9375rem]"
           >
             Ver produto
           </a>

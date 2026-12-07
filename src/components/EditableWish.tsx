@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import {
   removeWishAction,
   updateWishAction,
@@ -18,14 +18,45 @@ import type { WishView } from "@/lib/wishes";
 interface EditableWishProps {
   slug: string;
   wish: WishView;
+  listHeadingId: string;
 }
+
+type Mode = "view" | "edit" | "confirm-remove";
+type FocusTarget = "title" | "confirm" | "edit" | "remove";
 
 const initialState: WishFormState = { status: "idle" };
 
-export function EditableWish({ slug, wish }: EditableWishProps) {
-  const [mode, setMode] = useState<"view" | "edit" | "confirm-remove">("view");
+export function EditableWish({ slug, wish, listHeadingId }: EditableWishProps) {
+  const [mode, setMode] = useState<Mode>("view");
   const [title, setTitle] = useState(wish.title);
   const [note, setNote] = useState(wish.note ?? "");
+  const focusRequest = useRef<FocusTarget | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const confirmFormRef = useRef<HTMLFormElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const removeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const request = focusRequest.current;
+    focusRequest.current = null;
+
+    if (request === "title") {
+      titleRef.current?.focus();
+    } else if (request === "confirm") {
+      confirmFormRef.current
+        ?.querySelector<HTMLButtonElement>('button[type="submit"]')
+        ?.focus();
+    } else if (request === "edit") {
+      editButtonRef.current?.focus();
+    } else if (request === "remove") {
+      removeButtonRef.current?.focus();
+    }
+  }, [mode]);
+
+  function changeMode(next: Mode, focusTarget: FocusTarget) {
+    focusRequest.current = focusTarget;
+    setMode(next);
+  }
 
   const [updateState, updateAction] = useActionState(
     async (previousState: WishFormState, formData: FormData) => {
@@ -37,7 +68,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
       );
 
       if (result.status === "success") {
-        setMode("view");
+        changeMode("view", "edit");
       }
 
       return result;
@@ -45,15 +76,20 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
     initialState,
   );
 
-  const [removeState, removeAction] = useActionState(
-    () => removeWishAction(slug, wish.id),
-    initialState,
-  );
+  const [removeState, removeAction] = useActionState(async () => {
+    const result = await removeWishAction(slug, wish.id);
+
+    if (result.status === "success") {
+      document.getElementById(listHeadingId)?.focus();
+    }
+
+    return result;
+  }, initialState);
 
   function startEditing() {
     setTitle(wish.title);
     setNote(wish.note ?? "");
-    setMode("edit");
+    changeMode("edit", "title");
   }
 
   if (mode === "edit") {
@@ -64,6 +100,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
             Nome do presente
           </label>
           <input
+            ref={titleRef}
             id={`title-${wish.id}`}
             name="title"
             type="text"
@@ -100,7 +137,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
           </SubmitButton>
           <button
             type="button"
-            onClick={() => setMode("view")}
+            onClick={() => changeMode("view", "edit")}
             className="tin-btn-secondary flex-1"
           >
             Cancelar
@@ -117,6 +154,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
         <div className="mt-2 flex flex-col gap-2">
           {mode === "confirm-remove" ? (
             <form
+              ref={confirmFormRef}
               action={removeAction}
               className="flex flex-wrap items-center gap-x-2 gap-y-3"
             >
@@ -131,7 +169,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
               </SubmitButton>
               <button
                 type="button"
-                onClick={() => setMode("view")}
+                onClick={() => changeMode("view", "remove")}
                 className="tin-btn-quiet text-holly-deep"
               >
                 Não
@@ -140,6 +178,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
           ) : (
             <div className="-ml-3 flex gap-1">
               <button
+                ref={editButtonRef}
                 type="button"
                 onClick={startEditing}
                 className="tin-btn-quiet text-holly-deep"
@@ -147,8 +186,9 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
                 Editar
               </button>
               <button
+                ref={removeButtonRef}
                 type="button"
-                onClick={() => setMode("confirm-remove")}
+                onClick={() => changeMode("confirm-remove", "confirm")}
                 className="tin-btn-quiet text-berry"
               >
                 Remover
