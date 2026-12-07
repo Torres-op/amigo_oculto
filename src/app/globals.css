@@ -117,11 +117,19 @@ h2 {
 }
 
 @utility tin-btn-quiet {
-  @apply inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-[0.9375rem] font-semibold underline-offset-4 tin-focus hover:bg-biscuit hover:underline;
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-[0.9375rem] font-semibold underline decoration-2 underline-offset-4 tin-focus hover:bg-biscuit;
 }
 
 @utility tin-link {
   @apply rounded-sm font-semibold text-holly underline decoration-2 underline-offset-4 tin-focus hover:text-holly-deep;
+}
+
+@utility tin-link-block {
+  @apply tin-link inline-flex min-h-11 items-center;
+}
+
+@utility tin-empty {
+  @apply rounded-2xl border-2 border-dashed border-tinsel-ink bg-snow px-4 py-6 text-center text-[0.9375rem] leading-normal text-pretty text-holly-deep;
 }
 
 @utility tin-field-label {

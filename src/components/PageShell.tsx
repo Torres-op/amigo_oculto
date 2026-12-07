@@ -22,6 +22,7 @@ export function PageShell({ children, size = "md" }: PageShellProps) {
         className={`relative z-10 mx-auto flex w-full flex-1 flex-col px-3 pt-6 pb-10 sm:px-6 sm:pt-10 ${WIDTHS[size]}`}
       >
         <FamilySeal
+          decorative
           overlay={
             <SeesawText className="w-full" angle={1.2} zoom={0.01} duration={7}>
               <SubtituloMundao />

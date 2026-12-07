@@ -5,6 +5,7 @@ import seal from "../../public/selo-los-torres-lustosa.png";
 interface FamilySealProps {
   size?: "hero" | "page";
   heading?: boolean;
+  decorative?: boolean;
   overlay?: ReactNode;
 }
 
@@ -22,12 +23,13 @@ const SIZES = {
 export function FamilySeal({
   size = "page",
   heading = false,
+  decorative = false,
   overlay,
 }: FamilySealProps) {
   const image = (
     <Image
       src={seal}
-      alt="Amigo Secreto Los Torres Lustosa"
+      alt={decorative ? "" : "Amigo Secreto Los Torres Lustosa"}
       preload
       sizes={SIZES[size].sizes}
       className="h-auto w-full drop-shadow-seal"
@@ -38,7 +40,12 @@ export function FamilySeal({
     <header className={`relative z-20 mx-auto ${SIZES[size].box}`}>
       {heading ? <h1>{image}</h1> : image}
       {overlay && (
-        <div className="absolute inset-x-[4%] top-[73%]">{overlay}</div>
+        <div
+          aria-hidden={decorative ? true : undefined}
+          className="absolute inset-x-[4%] top-[73%]"
+        >
+          {overlay}
+        </div>
       )}
     </header>
   );

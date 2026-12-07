@@ -37,3 +37,25 @@ export function GroupHeader({ group }: GroupHeaderProps) {
     </dl>
   );
 }
+
+const STEPS = [1, 2, 3] as const;
+
+interface StepLineProps {
+  step: (typeof STEPS)[number];
+}
+
+export function StepLine({ step }: StepLineProps) {
+  return (
+    <p className="flex items-center justify-center gap-2 text-[0.9375rem] font-semibold text-holly-deep">
+      <span aria-hidden="true" className="flex gap-1">
+        {STEPS.map((item) => (
+          <span
+            key={item}
+            className={`size-2.5 rounded-full border-2 border-holly ${item <= step ? "bg-holly" : ""}`}
+          />
+        ))}
+      </span>
+      Passo {step} de 3
+    </p>
+  );
+}
