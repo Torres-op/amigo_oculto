@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T16:21:06+00:00",
+  "generatedAt": "2026-12-07T17:27:42+00:00",
   "title": "Design System: Amigo Secreto Los Torres Lustosa",
   "extensions": {
     "colorMeta": {
@@ -239,11 +239,6 @@
         "name": "snowfall",
         "value": "requestAnimationFrame, eases off after 25s",
         "purpose": "Neve em canvas atrás do conteúdo; desligada com movimento reduzido."
-      },
-      {
-        "name": "seal-retract",
-        "value": "scroll-linked, ease-out cubic over 1.4x seal height",
-        "purpose": "Selo encolhe e vai para o canto ao descer a página; direto com movimento reduzido."
       }
     ],
     "breakpoints": [
@@ -332,6 +327,11 @@
         "name": "The Two-Ink Text Rule",
         "body": "Sobre o pergaminho, o texto é Verde Pinheiro Fundo (10,3:1), Tinta Preta (15,7:1) ou Vermelho Biscoito (6,8:1). Nenhum texto usa opacidade reduzida.",
         "section": "colors"
+      },
+      {
+        "name": "The Heading Color Rule",
+        "body": "Todo `h1` é Verde Azevinho, centralizado nas telas do participante e alinhado à esquerda nas telas de tarefa do organizador (`/criar`, admin). O Vermelho Biscoito em títulos fica reservado aos momentos de peso: \"Você é Fulano?\", o nome revelado, \"Tudo pronto!\" e avisos de perigo.",
+        "section": "typography"
       },
       {
         "name": "The One Shout Rule",

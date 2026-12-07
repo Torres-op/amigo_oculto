@@ -151,6 +151,8 @@ Quatro famílias, como numa lata impressa em poucas cores: vermelho, verde, crem
 - **Small** (400, 0,9375rem, 1,5): descrição dos passos e texto dos chips.
 
 ### Named Rules
+**The Heading Color Rule.** Todo `h1` é Verde Azevinho, centralizado nas telas do participante e alinhado à esquerda nas telas de tarefa do organizador (`/criar`, admin). O Vermelho Biscoito em títulos fica reservado aos momentos de peso: "Você é Fulano?", o nome revelado, "Tudo pronto!" e avisos de perigo.
+
 **The One Shout Rule.** Há no máximo um letreiro Grandstander por tela. Ele é exclamação, não sistema.
 
 **The Outline Needs Paint Order Rule.** Todo texto com contorno usa `paint-order: stroke fill`, para o contorno crescer para fora e não comer a letra.
@@ -204,14 +206,23 @@ Cada passo é uma etiqueta de lata: fundo Biscoito, borda de 2 px em Verde Azevi
 ### Telas de Tarefa (`/criar`)
 Usam a Toalha Xadrez como moldura, sem neve, e um único cartão de pergaminho (`tin-card`) com até 40rem. Seções separadas por linhas de 2 px em Biscoito, títulos em Fraunces Verde Azevinho, campos com borda de 2 px em Verde Azevinho e fundo Neve, erro com borda Vermelho Biscoito mais ícone e texto. As utilidades `tin-*` do `globals.css` são o vocabulário de todas as telas fora da home, e o `PageShell` já entrega a moldura e o cartão: o conteúdo nunca ganha um segundo cartão por dentro, só seções, divisórias em Biscoito ou um `tin-panel` quando um bloco precisa de moldura própria. O painel do admin usa a largura maior (48rem).
 
+### Escolha de Nome
+Na página do grupo, cada nome disponível é uma etiqueta da lata: fundo Biscoito, borda de 2 px em Verde Azevinho, prateleira verde, texto Verde Pinheiro Fundo, 56 px de altura e leve inclinação alternada. Duas colunas no celular e três no desktop quando há mais de 6 nomes; acima de 12 nomes aparece o campo "Procurar meu nome". Quem já tem sessão vê "Olá, Fulano!" com o botão para a Minha área e a opção discreta "Trocar de pessoa", sem a lista de nomes. A confirmação e o código mostram uma linha de passo ("Passo 2 de 3", "Passo 3 de 3").
+
+### Campo de Link
+Links que a pessoa precisa copiar (link da família, link do organizador) aparecem num campo somente leitura com o estilo `tin-field-input`, que seleciona tudo ao receber foco e corta o excesso com reticências.
+
+### Cartão de Desejo
+Um único estilo para a lista de quem a pessoa tirou e para a própria lista. Desejos por texto não têm miniatura; desejos por link sem imagem têm um quadro de 48 px com ícone de link; com imagem, a miniatura tem 80 px. Na própria lista, só entram as ações Editar e Remover. O formulário "Adicionar desejo" fica recolhido atrás de um botão secundário, aberto por padrão quando a lista está vazia, e o tipo "Por texto" vem primeiro.
+
 ### Cartão de Revelação
-O momento central do produto, na Minha área. É um botão que gira 180° no eixo Y. A frente é uma tampa de lata em Vermelho Biscoito, com um anel tracejado em Neve, um carimbo com presente e "Toque para revelar seu amigo secreto" em Fraunces. O verso é Biscoito com anel tracejado em Verde Azevinho, "Você tirou" e o nome em Fraunces Vermelho Biscoito entre duas estrelinhas. Com movimento reduzido, a troca é instantânea.
+O momento central do produto, na Minha área. É um botão que gira 180° no eixo Y. A frente é uma tampa de lata em Vermelho Biscoito, com um anel tracejado em Neve, um carimbo com presente e "Toque para revelar seu amigo secreto" em Fraunces. O verso é Biscoito com anel tracejado em Verde Azevinho, "Você tirou" e o nome em Fraunces Vermelho Biscoito entre duas estrelinhas, grande (até 4,5rem) e limitado pela palavra mais longa para nunca quebrar no meio. Com movimento reduzido, a troca é instantânea.
 
 ### Status de Participante
 No admin, cada pessoa tem um chip de status que nunca depende só da cor: "Entrou" é uma pílula cheia em Verde Azevinho com ícone de check, e "Aguardando" é um contorno tracejado em Verde Azevinho com ícone de relógio. Ações de linha são botões discretos, com "Remover" em Vermelho Biscoito.
 
 ### Selo da Família
-Aparece no topo de todas as telas: grande na home, com o letreiro "ACABA NÃO MUNDÃO!!!" sobre a faixa inferior, e menor (até 20rem) nas demais, mordendo a borda de cima do cartão. Ao descer a página, o selo encolhe e desliza para o canto superior esquerdo, onde fica fixo com 92 px de largura no celular e 120 px a partir de 640 px; o letreiro some durante a transição. Na home, o letreiro balança como uma placa pendurada (±1,2°, zoom ±1%, ciclo de 7 s) por três ciclos e assenta em repouso; a neve diminui a partir de 17 s e some sem recomeçar. Com movimento reduzido, a troca é direta, sem animação intermediária. As páginas não têm rodapé.
+Aparece no topo de todas as telas: grande na home, com o letreiro "ACABA NÃO MUNDÃO!!!" sobre a faixa inferior, e menor (até 20rem) nas demais, mordendo a borda de cima do cartão. O selo é estático: fica centralizado no topo e rola junto com a página, sem nenhuma interação. Na home, o letreiro balança como uma placa pendurada (±1,2°, zoom ±1%, ciclo de 7 s) por três ciclos e assenta em repouso; a neve diminui a partir de 17 s e some sem recomeçar. Com movimento reduzido, o letreiro fica parado e a neve não aparece. As páginas não têm rodapé.
 
 ### Valor Sugerido
 O campo aceita só números e aplica a máscara de reais enquanto a pessoa digita (os dígitos entram pelos centavos: "15000" vira "R$ 150,00"), com teclado numérico no celular. O código de acesso também aceita só números, no máximo 6, com teclado numérico e preenchimento automático do código recebido.
