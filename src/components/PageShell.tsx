@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { FamilySeal } from "@/components/FamilySeal";
+import SeesawText from "@/components/SeesawText";
+import { SubtituloMundao } from "@/components/SubtituloMundao";
 import { TabletopBackground } from "@/components/TabletopBackground";
 
 interface PageShellProps {
@@ -19,9 +21,15 @@ export function PageShell({ children, size = "md" }: PageShellProps) {
       <main
         className={`relative z-10 mx-auto flex w-full flex-1 flex-col px-3 pt-6 pb-10 sm:px-6 sm:pt-10 ${WIDTHS[size]}`}
       >
-        <FamilySeal />
-        <div className="relative -mt-[calc(min(64%,20rem)*0.08)] tin-card flex flex-col gap-8">
-          {children}
+        <FamilySeal
+          overlay={
+            <SeesawText className="w-full" angle={1.2} zoom={0.01} duration={7}>
+              <SubtituloMundao />
+            </SeesawText>
+          }
+        />
+        <div className="relative -mt-[calc(min(64%,20rem)*0.08)] tin-card">
+          <div className="flex flex-col gap-8 pt-6 sm:pt-4">{children}</div>
         </div>
       </main>
     </>
@@ -61,7 +69,7 @@ interface NoticeCardProps {
 export function NoticeCard({ title, children, actions }: NoticeCardProps) {
   return (
     <section className="flex flex-col items-center gap-4 text-center">
-      <h1 className="text-3xl font-semibold text-balance text-berry sm:text-4xl">
+      <h1 className="text-3xl font-semibold text-balance text-holly sm:text-4xl">
         {title}
       </h1>
       <div className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">

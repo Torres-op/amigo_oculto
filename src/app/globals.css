@@ -140,6 +140,3 @@ h2 {
   @apply flex flex-col divide-y-2 divide-biscuit rounded-2xl border-2 border-holly bg-snow;
 }
 
-@utility tin-url {
-  @apply rounded-xl border-2 border-biscuit bg-parchment px-4 py-3 font-mono text-sm break-all text-ink;
-}
