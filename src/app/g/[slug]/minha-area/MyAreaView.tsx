@@ -1,9 +1,12 @@
 import { GroupHeader } from "@/components/GroupHeader";
 import { MyWishList } from "@/components/MyWishList";
 import { RevealCard } from "@/components/RevealCard";
+import { SubmitButton } from "@/components/SubmitButton";
 import { WishCard } from "@/components/WishCard";
 import type { PublicGroup } from "@/lib/participants";
+import { publicGroupPath } from "@/lib/url";
 import type { ReceiverView, WishView } from "@/lib/wishes";
+import { signOutAction } from "../actions";
 
 interface MyAreaViewProps {
   group: PublicGroup;
@@ -42,12 +45,9 @@ export function MyAreaView({
               Lista de desejos de {receiver.name}
             </h2>
             {receiver.wishes.length > 0 ? (
-              <ul className="flex flex-col gap-4">
+              <ul className="tin-list">
                 {receiver.wishes.map((wish) => (
-                  <li
-                    key={wish.id}
-                    className="rounded-2xl border-2 border-holly bg-biscuit p-4 shadow-step"
-                  >
+                  <li key={wish.id} className="p-4">
                     <WishCard wish={wish} />
                   </li>
                 ))}
@@ -61,14 +61,36 @@ export function MyAreaView({
           </section>
         </RevealCard>
       ) : (
-        <p className="tin-panel text-center text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
-          O sorteio está sendo atualizado. Tente de novo em alguns minutos.
-        </p>
+        <div className="tin-panel flex flex-col items-center gap-4 text-center">
+          <p className="text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
+            O sorteio está sendo atualizado. Tente de novo em alguns minutos.
+          </p>
+          <a
+            href={`${publicGroupPath(group.slug)}/minha-area`}
+            className="tin-btn-secondary"
+          >
+            Atualizar
+          </a>
+        </div>
       )}
 
       <hr className="border-t-2 border-biscuit" />
 
       <MyWishList slug={group.slug} wishes={wishes} maxWishes={maxWishes} />
+
+      <div className="flex flex-col items-center gap-1 border-t-2 border-biscuit pt-6 text-center">
+        <form action={signOutAction.bind(null, group.slug)}>
+          <SubmitButton
+            pendingLabel="Saindo..."
+            className="tin-btn-quiet text-center text-holly-deep"
+          >
+            Não é {participantName}? Sair
+          </SubmitButton>
+        </form>
+        <p className="max-w-[30rem] text-[0.9375rem] leading-normal text-balance text-holly-deep">
+          Escolheu o nome errado? Peça para quem organizou liberar o seu nome.
+        </p>
+      </div>
     </>
   );
 }

@@ -2,6 +2,8 @@
 
 import {
   useActionState,
+  useEffect,
+  useRef,
   useState,
   type ClipboardEvent,
   type KeyboardEvent,
@@ -21,8 +23,12 @@ import {
 } from "@/lib/validation";
 import { Spinner } from "@/components/Spinner";
 
+type WishType = "link" | "text";
+
 interface AddWishFormProps {
   slug: string;
+  wishCount: number;
+  initialType: WishType;
 }
 
 interface PreviewData {
@@ -37,33 +43,93 @@ type PreviewStatus =
   | { status: "ready"; preview: PreviewData; url: string }
   | { status: "failed"; url: string; message: string };
 
-type WishType = "link" | "text";
-
 const initialState: WishFormState = { status: "idle" };
 
 const FALLBACK_MESSAGE =
-  "Não conseguimos carregar a prévia desse link. Digite o nome do produto abaixo e salve mesmo assim.";
+  "Não conseguimos carregar a prévia desse link. Digite o nome do presente abaixo e salve mesmo assim.";
 
-export function AddWishForm({ slug }: AddWishFormProps) {
-  const [type, setType] = useState<WishType>("link");
+const WISH_TYPES = [
+  ["text", "Por texto"],
+  ["link", "Por link"],
+] as const;
+
+function PlusIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      className="size-5 shrink-0"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function AddWishForm({
+  slug,
+  wishCount,
+  initialType,
+}: AddWishFormProps) {
+  const [type, setType] = useState<WishType>(initialType);
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
+  const [note, setNote] = useState("");
   const [preview, setPreview] = useState<PreviewStatus>({ status: "idle" });
+  const [open, setOpen] = useState(false);
+  const [feedback, setFeedback] = useState<WishFormState>(initialState);
+  const focusRequest = useRef<"heading" | "toggle" | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  const [state, formAction] = useActionState(
+  const collapsible = wishCount > 0;
+  const expanded = open || !collapsible;
+
+  useEffect(() => {
+    const request = focusRequest.current;
+    focusRequest.current = null;
+
+    if (request === "heading") {
+      headingRef.current?.focus();
+    } else if (request === "toggle") {
+      toggleRef.current?.focus();
+    }
+  }, [expanded]);
+
+  const [, formAction] = useActionState(
     async (previousState: WishFormState, formData: FormData) => {
       const result = await addWishAction(slug, previousState, formData);
+
+      setFeedback(result);
 
       if (result.status === "success") {
         setUrl("");
         setTitle("");
+        setNote("");
         setPreview({ status: "idle" });
+        setOpen(false);
+        focusRequest.current = "toggle";
       }
 
       return result;
     },
     initialState,
   );
+
+  function openForm() {
+    setFeedback(initialState);
+    setOpen(true);
+    focusRequest.current = "heading";
+  }
+
+  function closeForm() {
+    setFeedback(initialState);
+    setOpen(false);
+    focusRequest.current = "toggle";
+  }
 
   async function loadPreview(rawUrl: string) {
     const targetUrl = rawUrl.trim();
@@ -135,37 +201,63 @@ export function AddWishForm({ slug }: AddWishFormProps) {
     preview.status === "ready" ||
     (preview.status === "failed" && isHttpUrl(preview.url));
 
+  if (!expanded) {
+    return (
+      <div className="flex flex-col gap-4">
+        <FormMessage state={feedback} />
+        <button
+          ref={toggleRef}
+          type="button"
+          onClick={openForm}
+          className="tin-btn-secondary w-full sm:w-auto sm:self-center"
+        >
+          <PlusIcon />
+          Adicionar desejo
+        </button>
+      </div>
+    );
+  }
+
   return (
     <form action={formAction} className="tin-panel flex flex-col gap-5">
-      <h3 className="font-display text-xl font-semibold text-holly">
-        Adicionar desejo
-      </h3>
-
-      <div
-        role="radiogroup"
-        aria-label="Tipo de desejo"
-        className="grid grid-cols-2 gap-1 rounded-xl border-2 border-holly bg-parchment p-1"
-      >
-        {(
-          [
-            ["link", "Por link"],
-            ["text", "Por texto"],
-          ] as const
-        ).map(([value, label]) => (
+      <div className="flex items-center justify-between gap-3">
+        <h3
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-display text-xl font-semibold text-holly outline-none"
+        >
+          Adicionar desejo
+        </h3>
+        {collapsible && (
           <button
-            key={value}
             type="button"
-            role="radio"
-            aria-checked={type === value}
-            onClick={() => setType(value)}
-            className={`min-h-11 rounded-lg text-[0.9375rem] font-semibold transition-colors tin-focus motion-reduce:transition-none ${type === value ? "bg-holly text-snow" : "text-holly-deep hover:bg-biscuit"}`}
+            onClick={closeForm}
+            className="tin-btn-quiet -mr-3 text-holly-deep"
           >
-            {label}
+            Cancelar
           </button>
-        ))}
+        )}
       </div>
 
-      <input type="hidden" name="type" value={type} />
+      <fieldset className="grid min-w-0 grid-cols-2 gap-1 rounded-xl border-2 border-holly bg-parchment p-1">
+        <legend className="sr-only">Tipo de desejo</legend>
+        {WISH_TYPES.map(([value, label]) => (
+          <label
+            key={value}
+            className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg text-[0.9375rem] font-semibold text-holly-deep transition-colors select-none hover:bg-biscuit has-checked:bg-holly has-checked:text-snow has-checked:hover:bg-holly has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-holly-deep motion-reduce:transition-none"
+          >
+            <input
+              type="radio"
+              name="type"
+              value={value}
+              checked={type === value}
+              onChange={() => setType(value)}
+              className="sr-only"
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
 
       {type === "link" ? (
         <>
@@ -191,7 +283,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
                 type="button"
                 onClick={() => loadPreview(url)}
                 disabled={preview.status === "loading" || !url.trim()}
-                className={`tin-btn-secondary shrink-0 ${url.trim() ? "" : "disabled:cursor-not-allowed disabled:border-tinsel-ink disabled:bg-biscuit disabled:text-tinsel-ink disabled:shadow-none"}`}
+                className={`tin-btn-secondary shrink-0 ${url.trim() ? "" : "disabled:cursor-not-allowed disabled:border-dashed disabled:shadow-none disabled:hover:bg-snow disabled:active:translate-y-0"}`}
               >
                 {preview.status === "loading" ? (
                   <>
@@ -237,7 +329,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
               )}
               <div>
                 <label htmlFor="wish-link-title" className="tin-field-label">
-                  Nome do produto
+                  Nome do presente
                 </label>
                 <input
                   id="wish-link-title"
@@ -257,7 +349,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
       ) : (
         <div>
           <label htmlFor="wish-text-title" className="tin-field-label">
-            O que você gostaria de ganhar?
+            Nome do presente
           </label>
           <input
             id="wish-text-title"
@@ -285,18 +377,22 @@ export function AddWishForm({ slug }: AddWishFormProps) {
               name="note"
               rows={2}
               maxLength={MAX_WISH_NOTE_LENGTH}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
               placeholder="Ex.: tamanho 40, cor cinza"
               className="tin-field-input mt-2"
             />
           </div>
 
-          <FormMessage state={state} />
+          <FormMessage state={feedback} />
 
           <SubmitButton pendingLabel="Salvando...">Salvar desejo</SubmitButton>
         </>
       )}
 
-      {type === "link" && !showLinkDetails && <FormMessage state={state} />}
+      {type === "link" && !showLinkDetails && (
+        <FormMessage state={feedback} />
+      )}
     </form>
   );
 }

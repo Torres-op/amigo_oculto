@@ -24,6 +24,8 @@ const initialState: WishFormState = { status: "idle" };
 
 export function EditableWish({ slug, wish }: EditableWishProps) {
   const [mode, setMode] = useState<"view" | "edit" | "confirm-remove">("view");
+  const [title, setTitle] = useState(wish.title);
+  const [note, setNote] = useState(wish.note ?? "");
 
   const [updateState, updateAction] = useActionState(
     async (previousState: WishFormState, formData: FormData) => {
@@ -48,6 +50,12 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
     initialState,
   );
 
+  function startEditing() {
+    setTitle(wish.title);
+    setNote(wish.note ?? "");
+    setMode("edit");
+  }
+
   if (mode === "edit") {
     return (
       <form action={updateAction} className="flex flex-col gap-4">
@@ -61,7 +69,8 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
             type="text"
             required
             maxLength={MAX_WISH_TITLE_LENGTH}
-            defaultValue={wish.title}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
             className="tin-field-input mt-2"
           />
         </div>
@@ -75,7 +84,8 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
             name="note"
             rows={2}
             maxLength={MAX_WISH_NOTE_LENGTH}
-            defaultValue={wish.note ?? ""}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
             placeholder="Ex.: tamanho M, cor azul"
             className="tin-field-input mt-2"
           />
@@ -131,7 +141,7 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
             <div className="-ml-3 flex gap-1">
               <button
                 type="button"
-                onClick={() => setMode("edit")}
+                onClick={startEditing}
                 className="tin-btn-quiet text-holly-deep"
               >
                 Editar

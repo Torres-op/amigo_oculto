@@ -38,7 +38,11 @@ export function MyWishList({ slug, wishes, maxWishes }: MyWishListProps) {
       )}
 
       {wishes.length < maxWishes ? (
-        <AddWishForm slug={slug} />
+        <AddWishForm
+          slug={slug}
+          wishCount={wishes.length}
+          initialType={wishes.at(-1)?.type ?? "text"}
+        />
       ) : (
         <p className="text-center text-[0.9375rem] leading-normal text-pretty text-holly-deep">
           Você chegou ao limite de {maxWishes} desejos. Remova um para

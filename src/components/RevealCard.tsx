@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 interface RevealCardProps {
   receiverName: string;
@@ -45,6 +45,10 @@ function SealIcon() {
 
 export function RevealCard({ receiverName, children }: RevealCardProps) {
   const [revealed, setRevealed] = useState(false);
+  const longestWord = Math.max(
+    ...receiverName.split(/\s+/).map((word) => word.length),
+  );
+  const nameFit = { "--name-chars": longestWord } as CSSProperties;
 
   return (
     <>
@@ -76,14 +80,17 @@ export function RevealCard({ receiverName, children }: RevealCardProps) {
             </span>
           </span>
           <span className="col-start-1 row-start-1 flex rotate-y-180 flex-col rounded-card border-2 border-holly bg-biscuit text-holly-deep shadow-step backface-hidden">
-            <span className="m-2.5 flex flex-1 flex-col items-center justify-center gap-4 rounded-[1.25rem] border-2 border-dashed border-holly px-5 py-7 text-center">
+            <span className="@container m-2.5 flex flex-1 flex-col items-center justify-center gap-4 rounded-[1.25rem] border-2 border-dashed border-holly px-5 py-7 text-center">
               <span className="flex flex-col items-center gap-1">
                 <span className="text-[1.0625rem] font-semibold text-holly-deep">
                   Você tirou
                 </span>
                 <span className="flex items-center gap-3">
                   <Sparkle className="size-4 -rotate-12" />
-                  <span className="min-w-0 font-display text-4xl leading-tight font-semibold break-words text-balance text-berry sm:text-5xl">
+                  <span
+                    style={nameFit}
+                    className="min-w-0 font-display text-[length:max(1.75rem,min(clamp(2.75rem,12vw,4.5rem),calc((100cqi_-_4rem)_/_(var(--name-chars)_*_0.62))))] leading-[1.05] font-semibold text-balance break-words text-berry"
+                  >
                     {receiverName}
                   </span>
                   <Sparkle className="size-5 rotate-6" />
