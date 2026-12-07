@@ -7,7 +7,7 @@ export default function NotFound() {
       <NoticeCard
         title="Página não encontrada"
         actions={
-          <Link href="/" className="btn-primary">
+          <Link href="/" className="tin-btn-primary">
             Ir para o início
           </Link>
         }

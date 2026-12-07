@@ -13,7 +13,7 @@ interface SubmitButtonProps {
 export function SubmitButton({
   children,
   pendingLabel,
-  className = "btn-primary w-full",
+  className = "tin-btn-primary w-full",
 }: SubmitButtonProps) {
   const { pending } = useFormStatus();
 

@@ -1,14 +1,30 @@
 import type { ReactNode } from "react";
+import { FamilySeal } from "@/components/FamilySeal";
+import { TabletopBackground } from "@/components/TabletopBackground";
 
 interface PageShellProps {
   children: ReactNode;
+  size?: "md" | "lg";
 }
 
-export function PageShell({ children }: PageShellProps) {
+const WIDTHS = {
+  md: "max-w-[40rem]",
+  lg: "max-w-[48rem]",
+};
+
+export function PageShell({ children, size = "md" }: PageShellProps) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-8 sm:py-12">
-      {children}
-    </main>
+    <>
+      <TabletopBackground />
+      <main
+        className={`relative z-10 mx-auto flex w-full flex-1 flex-col px-3 pt-6 pb-10 sm:px-6 sm:pt-10 ${WIDTHS[size]}`}
+      >
+        <FamilySeal />
+        <div className="relative -mt-[calc(min(64%,20rem)*0.08)] tin-card flex flex-col gap-8">
+          {children}
+        </div>
+      </main>
+    </>
   );
 }
 
@@ -20,17 +36,17 @@ export function LoadingCard() {
         aria-hidden="true"
         className="flex animate-pulse flex-col items-center gap-3 motion-reduce:animate-none"
       >
-        <div className="h-3 w-28 rounded-full bg-gold/30" />
-        <div className="h-8 w-56 rounded-full bg-wine/15" />
+        <div className="h-3 w-28 rounded-full bg-biscuit" />
+        <div className="h-8 w-56 rounded-full bg-biscuit" />
       </div>
       <div
         aria-hidden="true"
-        className="card flex animate-pulse flex-col gap-3 motion-reduce:animate-none"
+        className="flex animate-pulse flex-col gap-3 motion-reduce:animate-none"
       >
-        <div className="h-4 w-1/3 rounded-full bg-foreground/10" />
-        <div className="h-12 rounded-xl bg-foreground/5" />
-        <div className="h-12 rounded-xl bg-foreground/5" />
-        <div className="h-12 rounded-xl bg-foreground/5" />
+        <div className="h-4 w-1/3 rounded-full bg-biscuit" />
+        <div className="h-12 rounded-xl border-2 border-biscuit bg-snow" />
+        <div className="h-12 rounded-xl border-2 border-biscuit bg-snow" />
+        <div className="h-12 rounded-xl border-2 border-biscuit bg-snow" />
       </div>
     </div>
   );
@@ -44,12 +60,18 @@ interface NoticeCardProps {
 
 export function NoticeCard({ title, children, actions }: NoticeCardProps) {
   return (
-    <section className="card flex flex-col gap-4 text-center">
-      <h1 className="text-2xl font-bold text-wine">{title}</h1>
-      <div className="text-base leading-relaxed text-foreground/80">
+    <section className="flex flex-col items-center gap-4 text-center">
+      <h1 className="text-3xl font-semibold text-balance text-berry sm:text-4xl">
+        {title}
+      </h1>
+      <div className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
         {children}
       </div>
-      {actions && <div className="flex flex-col gap-3">{actions}</div>}
+      {actions && (
+        <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:min-w-72">
+          {actions}
+        </div>
+      )}
     </section>
   );
 }

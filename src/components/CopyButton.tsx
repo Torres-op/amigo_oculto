@@ -38,7 +38,7 @@ async function copyToClipboard(value: string): Promise<boolean> {
 export function CopyButton({
   value,
   label = "Copiar",
-  className = "btn-secondary",
+  className = "tin-btn-secondary",
 }: CopyButtonProps) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 

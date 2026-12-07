@@ -28,7 +28,7 @@ function WhatsAppIcon() {
 export function WhatsAppShareLink({
   message,
   label = "Compartilhar no WhatsApp",
-  className = "btn-whatsapp",
+  className = "tin-btn-whatsapp",
 }: WhatsAppShareLinkProps) {
   return (
     <a

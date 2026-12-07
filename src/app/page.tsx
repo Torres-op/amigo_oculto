@@ -1,16 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
+import { FamilySeal } from "@/components/FamilySeal";
 import SeesawText from "@/components/SeesawText";
 import Snowfall from "@/components/Snowfall";
 import { SubtituloMundao } from "@/components/SubtituloMundao";
 import { TabletopBackground } from "@/components/TabletopBackground";
-import seal from "../../public/selo-los-torres-lustosa.png";
 
 const STEPS = [
   {
     title: "Crie o grupo",
     description:
-      "Informe os nomes, a data e quem não pode se tirar. O sorteio acontece na hora e você recebe um link de admin só seu.",
+      "Informe os nomes e quem não pode se tirar. O sorteio acontece na hora e você recebe um link de admin só seu.",
     cardTilt: "-rotate-[0.6deg]",
     stampTilt: "rotate-[5deg]",
   },
@@ -68,22 +67,15 @@ export default function Home() {
       <TabletopBackground />
       <Snowfall />
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col px-3 pt-6 pb-10 sm:px-6 sm:pt-10">
-        <header className="relative z-20 mx-auto w-[92%] max-w-[38rem]">
-          <h1>
-            <Image
-              src={seal}
-              alt="Amigo Secreto Los Torres Lustosa"
-              preload
-              sizes="(min-width: 690px) 38rem, 92vw"
-              className="h-auto w-full drop-shadow-seal"
-            />
-          </h1>
-          <div className="absolute inset-x-[4%] top-[73%]">
+        <FamilySeal
+          size="hero"
+          heading
+          overlay={
             <SeesawText className="w-full" angle={1.2} zoom={0.01} duration={7}>
               <SubtituloMundao />
             </SeesawText>
-          </div>
-        </header>
+          }
+        />
 
         <div className="relative -mt-[calc(min(92%,38rem)*0.15)] rounded-card bg-parchment px-5 pt-[calc(min(92%,38rem)*0.15+2.5rem)] pb-8 shadow-tin sm:px-10 sm:pb-12 lg:px-14">
           <section className="flex flex-col items-center gap-6 text-center">

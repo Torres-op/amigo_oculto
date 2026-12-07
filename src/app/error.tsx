@@ -20,10 +20,10 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
         title="Algo deu errado"
         actions={
           <>
-            <button type="button" onClick={() => retry()} className="btn-primary">
+            <button type="button" onClick={() => retry()} className="tin-btn-primary">
               Tentar de novo
             </button>
-            <Link href="/" className="btn-secondary">
+            <Link href="/" className="tin-btn-secondary">
               Ir para o início
             </Link>
           </>
