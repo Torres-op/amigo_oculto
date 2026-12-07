@@ -10,6 +10,7 @@ import {
   addWishAction,
   type WishFormState,
 } from "@/app/g/[slug]/minha-area/actions";
+import { ErrorIcon } from "@/components/FieldError";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import {
@@ -135,13 +136,15 @@ export function AddWishForm({ slug }: AddWishFormProps) {
     (preview.status === "failed" && isHttpUrl(preview.url));
 
   return (
-    <form action={formAction} className="card flex flex-col gap-4">
-      <h3 className="text-base font-semibold text-pine">Adicionar desejo</h3>
+    <form action={formAction} className="tin-panel flex flex-col gap-5">
+      <h3 className="font-display text-xl font-semibold text-holly">
+        Adicionar desejo
+      </h3>
 
       <div
         role="radiogroup"
         aria-label="Tipo de desejo"
-        className="grid grid-cols-2 gap-2 rounded-xl bg-background p-1"
+        className="grid grid-cols-2 gap-1 rounded-xl border-2 border-holly bg-parchment p-1"
       >
         {(
           [
@@ -155,7 +158,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
             role="radio"
             aria-checked={type === value}
             onClick={() => setType(value)}
-            className={`min-h-11 rounded-lg text-sm font-semibold transition-colors ${type === value ? "bg-white text-wine shadow-sm" : "text-foreground/70 hover:text-foreground"}`}
+            className={`min-h-11 rounded-lg text-[0.9375rem] font-semibold transition-colors tin-focus motion-reduce:transition-none ${type === value ? "bg-holly text-snow" : "text-holly-deep hover:bg-biscuit"}`}
           >
             {label}
           </button>
@@ -167,10 +170,10 @@ export function AddWishForm({ slug }: AddWishFormProps) {
       {type === "link" ? (
         <>
           <div>
-            <label htmlFor="wish-url" className="field-label">
+            <label htmlFor="wish-url" className="tin-field-label">
               Link do produto
             </label>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex gap-2.5">
               <input
                 id="wish-url"
                 name="url"
@@ -182,13 +185,13 @@ export function AddWishForm({ slug }: AddWishFormProps) {
                 onChange={(event) => handleUrlChange(event.target.value)}
                 onPaste={handlePaste}
                 onKeyDown={handleUrlKeyDown}
-                className="field-input"
+                className="tin-field-input"
               />
               <button
                 type="button"
                 onClick={() => loadPreview(url)}
                 disabled={preview.status === "loading" || !url.trim()}
-                className="btn-secondary shrink-0"
+                className={`tin-btn-secondary shrink-0 ${url.trim() ? "" : "disabled:cursor-not-allowed disabled:border-tinsel-ink disabled:bg-biscuit disabled:text-tinsel-ink disabled:shadow-none"}`}
               >
                 {preview.status === "loading" ? (
                   <>
@@ -203,36 +206,37 @@ export function AddWishForm({ slug }: AddWishFormProps) {
           </div>
 
           {preview.status === "loading" && (
-            <p role="status" className="text-sm text-foreground/70">
+            <p role="status" className="text-[0.9375rem] text-holly-deep">
               Carregando a prévia do produto...
             </p>
           )}
 
           {preview.status === "failed" && (
-            <p role="alert" className="text-sm font-medium text-wine">
-              {preview.message}
+            <p role="alert" className="tin-alert">
+              <ErrorIcon className="mt-0.5 size-5" />
+              <span>{preview.message}</span>
             </p>
           )}
 
           {showLinkDetails && (
-            <div className="flex flex-col gap-4 rounded-xl border border-foreground/10 bg-background p-4">
+            <div className="flex flex-col gap-4 rounded-xl border-2 border-biscuit bg-parchment p-4">
               {previewData?.image && (
                 <img
                   src={previewData.image}
                   alt=""
                   referrerPolicy="no-referrer"
-                  className="mx-auto max-h-40 rounded-lg object-contain"
+                  className="mx-auto max-h-40 rounded-lg bg-snow object-contain"
                 />
               )}
               <input type="hidden" name="image" value={previewData?.image ?? ""} />
               <input type="hidden" name="price" value={previewData?.price ?? ""} />
               {previewData?.price && (
-                <p className="text-sm font-semibold text-pine">
+                <p className="text-[0.9375rem] font-semibold text-holly tabular-nums">
                   {previewData.price}
                 </p>
               )}
               <div>
-                <label htmlFor="wish-link-title" className="field-label">
+                <label htmlFor="wish-link-title" className="tin-field-label">
                   Nome do produto
                 </label>
                 <input
@@ -244,7 +248,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
                   placeholder="Ex.: Fone de ouvido sem fio"
-                  className="field-input mt-2"
+                  className="tin-field-input mt-2"
                 />
               </div>
             </div>
@@ -252,7 +256,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
         </>
       ) : (
         <div>
-          <label htmlFor="wish-text-title" className="field-label">
+          <label htmlFor="wish-text-title" className="tin-field-label">
             O que você gostaria de ganhar?
           </label>
           <input
@@ -264,7 +268,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Ex.: Meia de lã"
-            className="field-input mt-2"
+            className="tin-field-input mt-2"
           />
         </div>
       )}
@@ -272,9 +276,9 @@ export function AddWishForm({ slug }: AddWishFormProps) {
       {(type === "text" || showLinkDetails) && (
         <>
           <div>
-            <label htmlFor="wish-note" className="field-label">
+            <label htmlFor="wish-note" className="tin-field-label">
               Observação{" "}
-              <span className="font-normal text-foreground/70">(opcional)</span>
+              <span className="font-normal text-holly-deep">(opcional)</span>
             </label>
             <textarea
               id="wish-note"
@@ -282,7 +286,7 @@ export function AddWishForm({ slug }: AddWishFormProps) {
               rows={2}
               maxLength={MAX_WISH_NOTE_LENGTH}
               placeholder="Ex.: tamanho 40, cor cinza"
-              className="field-input mt-2"
+              className="tin-field-input mt-2"
             />
           </div>
 

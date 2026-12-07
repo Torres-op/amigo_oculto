@@ -50,12 +50,9 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
 
   if (mode === "edit") {
     return (
-      <form
-        action={updateAction}
-        className="flex flex-col gap-3 rounded-xl border border-wine/30 bg-white p-4"
-      >
+      <form action={updateAction} className="flex flex-col gap-4">
         <div>
-          <label htmlFor={`title-${wish.id}`} className="field-label">
+          <label htmlFor={`title-${wish.id}`} className="tin-field-label">
             Nome do presente
           </label>
           <input
@@ -65,13 +62,13 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
             required
             maxLength={MAX_WISH_TITLE_LENGTH}
             defaultValue={wish.title}
-            className="field-input mt-2"
+            className="tin-field-input mt-2"
           />
         </div>
         <div>
-          <label htmlFor={`note-${wish.id}`} className="field-label">
+          <label htmlFor={`note-${wish.id}`} className="tin-field-label">
             Observação{" "}
-            <span className="font-normal text-foreground/70">(opcional)</span>
+            <span className="font-normal text-holly-deep">(opcional)</span>
           </label>
           <textarea
             id={`note-${wish.id}`}
@@ -80,18 +77,21 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
             maxLength={MAX_WISH_NOTE_LENGTH}
             defaultValue={wish.note ?? ""}
             placeholder="Ex.: tamanho M, cor azul"
-            className="field-input mt-2"
+            className="tin-field-input mt-2"
           />
         </div>
         <FormMessage state={updateState} />
-        <div className="flex gap-2">
-          <SubmitButton pendingLabel="Salvando..." className="btn-primary flex-1">
+        <div className="flex gap-3">
+          <SubmitButton
+            pendingLabel="Salvando..."
+            className="tin-btn-primary flex-1"
+          >
             Salvar
           </SubmitButton>
           <button
             type="button"
             onClick={() => setMode("view")}
-            className="btn-secondary flex-1"
+            className="tin-btn-secondary flex-1"
           >
             Cancelar
           </button>
@@ -106,35 +106,40 @@ export function EditableWish({ slug, wish }: EditableWishProps) {
       actions={
         <div className="mt-2 flex flex-col gap-2">
           {mode === "confirm-remove" ? (
-            <form action={removeAction} className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium">Remover este desejo?</span>
+            <form
+              action={removeAction}
+              className="flex flex-wrap items-center gap-x-2 gap-y-3"
+            >
+              <span className="w-full text-[0.9375rem] font-semibold text-ink sm:w-auto">
+                Remover este desejo?
+              </span>
               <SubmitButton
                 pendingLabel="Removendo..."
-                className="inline-flex items-center gap-2 rounded-lg bg-wine px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="tin-btn min-h-11 bg-berry px-4 text-[0.9375rem] text-snow shadow-step-berry hover:bg-berry-deep active:shadow-none disabled:translate-y-1 disabled:bg-berry-deep disabled:shadow-none"
               >
                 Sim, remover
               </SubmitButton>
               <button
                 type="button"
                 onClick={() => setMode("view")}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-foreground/70 hover:bg-foreground/5"
+                className="tin-btn-quiet text-holly-deep"
               >
                 Não
               </button>
             </form>
           ) : (
-            <div className="flex gap-2">
+            <div className="-ml-3 flex gap-1">
               <button
                 type="button"
                 onClick={() => setMode("edit")}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-wine hover:bg-wine/5"
+                className="tin-btn-quiet text-holly-deep"
               >
                 Editar
               </button>
               <button
                 type="button"
                 onClick={() => setMode("confirm-remove")}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-wine hover:bg-wine/5"
+                className="tin-btn-quiet text-berry"
               >
                 Remover
               </button>

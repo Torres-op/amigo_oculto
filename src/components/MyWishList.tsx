@@ -10,24 +10,27 @@ interface MyWishListProps {
 
 export function MyWishList({ slug, wishes, maxWishes }: MyWishListProps) {
   return (
-    <section className="flex flex-col gap-4" aria-labelledby="my-wishes-title">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="my-wishes-title" className="text-xl font-bold text-pine">
+    <section className="flex flex-col gap-5" aria-labelledby="my-wishes-title">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2
+          id="my-wishes-title"
+          className="text-2xl font-semibold text-balance text-holly"
+        >
           Minha lista de desejos
         </h2>
-        <span className="text-sm text-foreground/70">
+        <span className="rounded-full border-2 border-holly px-3 py-0.5 text-[0.9375rem] font-semibold text-holly-deep tabular-nums">
           {wishes.length} de {maxWishes}
         </span>
       </div>
 
       {wishes.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-foreground/20 px-4 py-6 text-center text-foreground/70">
+        <p className="rounded-2xl border-2 border-dashed border-tinsel-ink bg-biscuit px-4 py-6 text-center text-[0.9375rem] leading-normal text-pretty text-holly-deep">
           Você ainda não adicionou desejos. Quem tirou você vai ver esta lista.
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="tin-list">
           {wishes.map((wish) => (
-            <li key={wish.id}>
+            <li key={wish.id} className="p-4">
               <EditableWish slug={slug} wish={wish} />
             </li>
           ))}
@@ -37,7 +40,7 @@ export function MyWishList({ slug, wishes, maxWishes }: MyWishListProps) {
       {wishes.length < maxWishes ? (
         <AddWishForm slug={slug} />
       ) : (
-        <p className="text-center text-sm text-foreground/70">
+        <p className="text-center text-[0.9375rem] leading-normal text-pretty text-holly-deep">
           Você chegou ao limite de {maxWishes} desejos. Remova um para
           adicionar outro.
         </p>
