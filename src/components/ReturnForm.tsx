@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   requestReturnCodeAction,
   type EntryFormState,
@@ -20,13 +20,15 @@ export function ReturnForm({ slug }: ReturnFormProps) {
     requestReturnCodeAction.bind(null, slug),
     initialState,
   );
+  const [email, setEmail] = useState("");
+  const emailInvalid = state.status === "error" && state.field === "email";
 
   return (
     <section className="flex flex-col gap-8" aria-labelledby="return-title">
       <header className="flex flex-col items-center gap-3 text-center">
         <h1
           id="return-title"
-          className="text-3xl font-semibold text-balance text-berry sm:text-4xl"
+          className="text-3xl font-semibold text-balance text-holly sm:text-4xl"
         >
           Já escolhi meu nome
         </h1>
@@ -49,11 +51,26 @@ export function ReturnForm({ slug }: ReturnFormProps) {
             autoComplete="email"
             required
             placeholder="voce@exemplo.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={emailInvalid || undefined}
+            aria-describedby={
+              emailInvalid ? "email-help return-message" : "email-help"
+            }
             className="tin-field-input mt-2"
           />
+          <p
+            id="email-help"
+            className="mt-2 text-[0.9375rem] leading-normal text-pretty text-holly-deep"
+          >
+            Não lembra qual e-mail usou? Peça para quem organizou liberar o seu
+            nome.
+          </p>
         </div>
 
-        <FormMessage state={state} />
+        <div id="return-message" className="empty:hidden">
+          <FormMessage state={state} />
+        </div>
 
         <div className="flex flex-col gap-4 pt-1">
           <SubmitButton pendingLabel="Enviando código...">

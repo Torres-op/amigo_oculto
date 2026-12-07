@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LoadingCard, NoticeCard, PageShell } from "@/components/PageShell";
 import { VerifyCodeForm } from "@/components/VerifyCodeForm";
-import { findGroupBySlug } from "@/lib/participants";
+import { findGroupBySlug, findParticipantInGroup } from "@/lib/participants";
 import { readPendingVerification } from "@/lib/session";
 import { publicGroupPath } from "@/lib/url";
 
@@ -59,14 +59,17 @@ async function VerifyContent({ params }: Pick<VerifyPageProps, "params">) {
     isClaim && pending.participantId
       ? `${basePath}/entrar/${pending.participantId}`
       : `${basePath}/voltar`;
-  const description = isClaim
-    ? `Enviamos um código de 6 números para ${pending.email}.`
-    : `Se ${pending.email} estiver cadastrado neste grupo, enviamos um código de 6 números.`;
+  const participant =
+    isClaim && pending.participantId
+      ? await findParticipantInGroup(group.id, pending.participantId)
+      : null;
 
   return (
     <VerifyCodeForm
       slug={group.slug}
-      description={description}
+      purpose={pending.purpose}
+      participantName={participant?.name ?? null}
+      email={pending.email}
       restartHref={restartHref}
     />
   );

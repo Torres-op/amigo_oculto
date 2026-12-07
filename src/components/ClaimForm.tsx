@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   requestClaimCodeAction,
   type EntryFormState,
@@ -26,6 +26,8 @@ export function ClaimForm({
     requestClaimCodeAction.bind(null, slug, participantId),
     initialState,
   );
+  const [email, setEmail] = useState("");
+  const emailInvalid = state.status === "error" && state.field === "email";
 
   return (
     <section className="flex flex-col gap-8" aria-labelledby="claim-title">
@@ -53,7 +55,7 @@ export function ClaimForm({
             className="mt-1 text-[0.9375rem] leading-normal text-pretty text-holly-deep"
           >
             Vamos enviar um código de 6 números para confirmar. Use um e-mail
-            que você acessa no celular.
+            que você acessa no celular. Cada pessoa usa um e-mail diferente.
           </p>
           <input
             id="email"
@@ -63,14 +65,29 @@ export function ClaimForm({
             autoComplete="email"
             required
             placeholder="voce@exemplo.com"
-            aria-describedby="email-hint"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={emailInvalid || undefined}
+            aria-describedby={
+              emailInvalid ? "email-hint claim-message" : "email-hint"
+            }
             className="tin-field-input mt-3"
           />
         </div>
 
-        <FormMessage state={state} />
+        <div id="claim-message" className="empty:hidden">
+          <FormMessage state={state} />
+        </div>
 
         <div className="flex flex-col gap-4 pt-1">
+          <p className="flex flex-col items-center gap-1.5 text-center text-[0.9375rem] font-semibold text-balance text-holly-deep">
+            <span aria-hidden="true" className="flex gap-1">
+              <span className="size-2.5 rounded-full bg-holly" />
+              <span className="size-2.5 rounded-full bg-holly" />
+              <span className="size-2.5 rounded-full border-2 border-holly" />
+            </span>
+            Passo 2 de 3: depois é só digitar o código do e-mail.
+          </p>
           <SubmitButton pendingLabel="Enviando código...">
             Sim, sou {participantName}
           </SubmitButton>

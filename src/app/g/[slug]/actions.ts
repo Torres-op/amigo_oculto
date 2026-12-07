@@ -16,6 +16,7 @@ import {
 } from "@/lib/participants";
 import {
   clearPendingVerification,
+  clearSession,
   createSession,
   readPendingVerification,
   setPendingVerification,
@@ -24,9 +25,11 @@ import {
 import { publicGroupPath } from "@/lib/url";
 import { emailSchema, otpCodeSchema } from "@/lib/validation";
 
+export type EntryField = "email" | "code";
+
 export type EntryFormState =
   | { status: "idle" }
-  | { status: "error"; message: string }
+  | { status: "error"; message: string; field?: EntryField }
   | { status: "success"; message: string };
 
 const RETURN_CODE_MESSAGE =
@@ -37,6 +40,8 @@ const NAME_TAKEN_MESSAGE =
   "Esse nome acabou de ser escolhido por outra pessoa.";
 const UNEXPECTED_ERROR_MESSAGE =
   "Algo deu errado. Tente novamente em instantes.";
+const EMAIL_IN_USE_MESSAGE =
+  "Cada pessoa precisa de um e-mail diferente. Se você está entrando por outra pessoa, use um e-mail dela ou outro seu.";
 
 function readText(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -44,8 +49,10 @@ function readText(formData: FormData, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
-function error(message: string): EntryFormState {
-  return { status: "error", message };
+function error(message: string, field?: EntryField): EntryFormState {
+  return field
+    ? { status: "error", message, field }
+    : { status: "error", message };
 }
 
 function rateLimitMessage(seconds: number): string {
@@ -97,7 +104,7 @@ async function startClaim(
   const parsedEmail = emailSchema.safeParse(rawEmail);
 
   if (!parsedEmail.success) {
-    return error(parsedEmail.error.issues[0].message);
+    return error(parsedEmail.error.issues[0].message, "email");
   }
 
   const email = parsedEmail.data;
@@ -120,9 +127,7 @@ async function startClaim(
   }
 
   if (await isEmailUsedByAnotherParticipant(group.id, participant.id, email)) {
-    return error(
-      "Esse e-mail já está sendo usado por outra pessoa deste grupo. Use outro e-mail.",
-    );
+    return error(EMAIL_IN_USE_MESSAGE, "email");
   }
 
   const pending = await readPendingVerification(slug);
@@ -190,7 +195,7 @@ async function startReturn(
   const parsedEmail = emailSchema.safeParse(rawEmail);
 
   if (!parsedEmail.success) {
-    return error(parsedEmail.error.issues[0].message);
+    return error(parsedEmail.error.issues[0].message, "email");
   }
 
   const email = parsedEmail.data;
@@ -259,31 +264,32 @@ async function checkCode(
   const parsedCode = otpCodeSchema.safeParse(rawCode);
 
   if (!parsedCode.success) {
-    return error(parsedCode.error.issues[0].message);
+    return error(parsedCode.error.issues[0].message, "code");
   }
 
   if (!pending.participantId) {
-    return error("Código incorreto ou expirado.");
+    return error("Código incorreto ou expirado.", "code");
   }
 
   const result = await verifyOtp(pending.participantId, parsedCode.data);
 
   if (result.status === "expired") {
-    return error("O código expirou. Peça um novo código.");
+    return error("O código expirou. Peça um novo código.", "code");
   }
 
   if (result.status === "locked") {
-    return error("Você errou o código 5 vezes. Peça um novo código.");
+    return error("Você errou o código 5 vezes. Peça um novo código.", "code");
   }
 
   if (result.status === "invalid") {
     return error(
       `Código incorreto. ${result.remainingAttempts === 1 ? "Resta 1 tentativa" : `Restam ${result.remainingAttempts} tentativas`}.`,
+      "code",
     );
   }
 
   if (result.email !== pending.email) {
-    return error("Código incorreto ou expirado.");
+    return error("Código incorreto ou expirado.", "code");
   }
 
   let sessionVersion: number;
@@ -300,9 +306,7 @@ async function checkCode(
     }
 
     if (claim.status === "email_in_use") {
-      return error(
-        "Esse e-mail já está sendo usado por outra pessoa deste grupo.",
-      );
+      return error(EMAIL_IN_USE_MESSAGE);
     }
 
     sessionVersion = claim.sessionVersion;
@@ -313,7 +317,7 @@ async function checkCode(
     );
 
     if (!participant?.claimed || participant.email !== pending.email) {
-      return error("Código incorreto ou expirado.");
+      return error("Código incorreto ou expirado.", "code");
     }
 
     sessionVersion = participant.sessionVersion;
@@ -421,4 +425,13 @@ export async function resendCodeAction(slug: string): Promise<EntryFormState> {
     console.error("Failed to resend code", unexpectedError);
     return error(UNEXPECTED_ERROR_MESSAGE);
   }
+}
+
+export async function signOutAction(slug: string): Promise<void> {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) {
+    redirect("/");
+  }
+
+  await clearSession(slug);
+  redirect(publicGroupPath(slug));
 }
