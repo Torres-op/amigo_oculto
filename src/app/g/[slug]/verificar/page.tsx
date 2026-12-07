@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { LoadingCard, NoticeCard, PageShell } from "@/components/PageShell";
 import { VerifyCodeForm } from "@/components/VerifyCodeForm";
+import { findActiveOtp, resendWaitSeconds } from "@/lib/otp";
 import { findGroupBySlug, findParticipantInGroup } from "@/lib/participants";
 import { readPendingVerification } from "@/lib/session";
 import { publicGroupPath } from "@/lib/url";
@@ -15,8 +16,10 @@ export const metadata: Metadata = {
 
 type VerifyPageProps = PageProps<"/g/[slug]/verificar">;
 
-async function VerifyContent({ params }: Pick<VerifyPageProps, "params">) {
-  const { slug } = await params;
+const FULL_RESEND_WAIT_SECONDS = 60;
+
+async function VerifyContent({ params, searchParams }: VerifyPageProps) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   await connection();
 
   const group = await findGroupBySlug(slug);
@@ -59,10 +62,20 @@ async function VerifyContent({ params }: Pick<VerifyPageProps, "params">) {
     isClaim && pending.participantId
       ? `${basePath}/entrar/${pending.participantId}`
       : `${basePath}/voltar`;
-  const participant =
+  const [participant, activeOtp] =
     isClaim && pending.participantId
-      ? await findParticipantInGroup(group.id, pending.participantId)
-      : null;
+      ? await Promise.all([
+          findParticipantInGroup(group.id, pending.participantId),
+          findActiveOtp(pending.participantId),
+        ])
+      : [null, null];
+  const resendWait =
+    activeOtp && activeOtp.email === pending.email
+      ? resendWaitSeconds(activeOtp.sentAt)
+      : isClaim
+        ? 0
+        : FULL_RESEND_WAIT_SECONDS;
+  const continuing = isClaim && query.continuar === "1";
 
   return (
     <VerifyCodeForm
@@ -71,15 +84,17 @@ async function VerifyContent({ params }: Pick<VerifyPageProps, "params">) {
       participantName={participant?.name ?? null}
       email={pending.email}
       restartHref={restartHref}
+      continuing={continuing}
+      initialResendWait={resendWait}
     />
   );
 }
 
-export default function VerifyPage({ params }: VerifyPageProps) {
+export default function VerifyPage({ params, searchParams }: VerifyPageProps) {
   return (
     <PageShell>
       <Suspense fallback={<LoadingCard />}>
-        <VerifyContent params={params} />
+        <VerifyContent params={params} searchParams={searchParams} />
       </Suspense>
     </PageShell>
   );

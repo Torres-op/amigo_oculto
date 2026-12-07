@@ -16,12 +16,11 @@ export default function NotFound() {
         </h1>
         <div className="flex max-w-[32rem] flex-col gap-3 text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
           <p>
-            Se você recebeu o link pelo WhatsApp, peça o link de novo para quem
-            organizou.
+            Se você recebeu o link pelo WhatsApp, confira se o endereço está
+            completo: às vezes o WhatsApp corta o final do link.
           </p>
-          <p>
-            Ou confira se o endereço está completo: às vezes o WhatsApp corta o
-            final do link.
+          <p className="font-semibold text-ink">
+            Não crie um grupo novo: peça o link a quem organizou.
           </p>
         </div>
         <Link

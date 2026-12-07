@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   resendCodeAction,
   verifyCodeAction,
   type EntryFormState,
 } from "@/app/g/[slug]/actions";
 import { FormMessage } from "@/components/FormMessage";
+import { StepLine } from "@/components/GroupHeader";
+import { Spinner } from "@/components/Spinner";
 import { SubmitButton } from "@/components/SubmitButton";
 
 interface VerifyCodeFormProps {
@@ -16,9 +19,77 @@ interface VerifyCodeFormProps {
   participantName: string | null;
   email: string;
   restartHref: string;
+  continuing: boolean;
+  initialResendWait: number;
 }
 
 const initialState: EntryFormState = { status: "idle" };
+const RESEND_WAIT_SECONDS = 60;
+
+function formatWait(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+
+  return `${minutes}:${rest.toString().padStart(2, "0")}`;
+}
+
+function useCountdown(initialSeconds: number) {
+  const [clock, setClock] = useState(() => {
+    const now = Date.now();
+
+    return { now, deadline: now + initialSeconds * 1000 };
+  });
+  const remaining = Math.max(
+    0,
+    Math.ceil((clock.deadline - clock.now) / 1000),
+  );
+  const running = remaining > 0;
+
+  useEffect(() => {
+    if (!running) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setClock((current) => ({ ...current, now: Date.now() }));
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [running]);
+
+  function restart(seconds: number) {
+    const now = Date.now();
+
+    setClock({ now, deadline: now + seconds * 1000 });
+  }
+
+  return { remaining, restart };
+}
+
+function ResendButton({ remaining }: { remaining: number }) {
+  const { pending } = useFormStatus();
+  const waiting = remaining > 0;
+
+  return (
+    <button
+      type="submit"
+      disabled={pending || waiting}
+      aria-disabled={pending || waiting}
+      className="tin-btn-quiet gap-2 self-center text-holly-deep tabular-nums disabled:no-underline disabled:hover:bg-transparent"
+    >
+      {pending ? (
+        <>
+          <Spinner />
+          <span>Enviando...</span>
+        </>
+      ) : waiting ? (
+        `Reenviar em ${formatWait(remaining)}`
+      ) : (
+        "Reenviar código"
+      )}
+    </button>
+  );
+}
 
 export function VerifyCodeForm({
   slug,
@@ -26,13 +97,26 @@ export function VerifyCodeForm({
   participantName,
   email,
   restartHref,
+  continuing,
+  initialResendWait,
 }: VerifyCodeFormProps) {
   const [verifyState, verifyAction] = useActionState(
     verifyCodeAction.bind(null, slug),
     initialState,
   );
+  const { remaining, restart } = useCountdown(initialResendWait);
   const [resendState, resendAction] = useActionState(
-    resendCodeAction.bind(null, slug),
+    async (): Promise<EntryFormState> => {
+      const result = await resendCodeAction(slug);
+
+      if (result.status === "success") {
+        restart(RESEND_WAIT_SECONDS);
+      } else if (result.status === "error" && result.retryAfterSeconds) {
+        restart(result.retryAfterSeconds);
+      }
+
+      return result;
+    },
     initialState,
   );
   const [code, setCode] = useState("");
@@ -49,6 +133,14 @@ export function VerifyCodeForm({
         >
           Digite o código
         </h1>
+        {isClaim && <StepLine step={3} />}
+        {continuing && participantName && (
+          <p className="tin-panel w-full text-[1.0625rem] leading-relaxed font-semibold text-pretty break-words text-ink">
+            Você ainda não terminou de confirmar{" "}
+            <strong className="text-berry">{participantName}</strong>: use o
+            código que enviamos.
+          </p>
+        )}
         {isClaim && participantName ? (
           <p className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-pretty break-words text-holly-deep">
             Para entrar como{" "}
@@ -60,16 +152,6 @@ export function VerifyCodeForm({
           <p className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-pretty break-words text-holly-deep">
             Se <strong className="text-ink">{email}</strong> estiver cadastrado
             neste grupo, enviamos um código de 6 números.
-          </p>
-        )}
-        {isClaim && (
-          <p className="flex flex-col items-center gap-1.5 text-[0.9375rem] font-semibold text-balance text-holly-deep">
-            <span aria-hidden="true" className="flex gap-1">
-              <span className="size-2.5 rounded-full bg-holly" />
-              <span className="size-2.5 rounded-full bg-holly" />
-              <span className="size-2.5 rounded-full bg-holly" />
-            </span>
-            Passo 3 de 3: o último antes de descobrir quem você tirou.
           </p>
         )}
       </header>
@@ -112,32 +194,29 @@ export function VerifyCodeForm({
           <FormMessage state={verifyState} />
         </div>
 
-        <SubmitButton pendingLabel="Conferindo...">Entrar</SubmitButton>
+        <SubmitButton pendingLabel="Conferindo...">
+          {isClaim ? "Ver quem eu tirei" : "Entrar"}
+        </SubmitButton>
       </form>
 
       <form
         action={resendAction}
-        className="flex flex-col gap-4 border-t-2 border-biscuit pt-8"
+        className="flex flex-col items-center gap-3 border-t-2 border-biscuit pt-8 text-center"
       >
-        {!isClaim && (
-          <p className="text-center text-[0.9375rem] leading-normal text-pretty text-holly-deep">
-            Não chegou? Confira se é o mesmo e-mail que você usou na primeira
-            vez.
-          </p>
-        )}
-        <FormMessage state={resendState} />
-        <SubmitButton
-          pendingLabel="Enviando..."
-          className="tin-btn-secondary w-full"
-        >
-          Reenviar código
-        </SubmitButton>
-        <Link
-          href={restartHref}
-          className="tin-link self-center text-[0.9375rem]"
-        >
-          Usar outro e-mail
-        </Link>
+        <p className="text-[0.9375rem] leading-normal text-pretty text-holly-deep">
+          {isClaim
+            ? "Não chegou em 2 minutos? Confira o e-mail digitado ou use outro e-mail."
+            : "Não chegou? Confira se é o mesmo e-mail que você usou na primeira vez."}
+        </p>
+        <div className="w-full empty:hidden">
+          <FormMessage state={resendState} />
+        </div>
+        <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
+          <ResendButton remaining={remaining} />
+          <Link href={restartHref} className="tin-link-block text-[0.9375rem]">
+            Usar outro e-mail
+          </Link>
+        </div>
       </form>
     </section>
   );

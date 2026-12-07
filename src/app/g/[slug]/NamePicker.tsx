@@ -79,11 +79,11 @@ export function NamePicker({ basePath, participants }: NamePickerProps) {
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col gap-1 rounded-2xl border-2 border-dashed border-holly bg-biscuit px-4 py-5 text-center">
+        <div className="tin-empty flex flex-col gap-1">
           <p className="text-[1.0625rem] font-semibold break-words text-ink">
             Nenhum nome com “{query.trim()}”.
           </p>
-          <p className="text-[0.9375rem] leading-normal text-pretty text-holly-deep">
+          <p>
             Confira a grafia. Se você já escolheu o seu nome, entre por “Já
             escolhi meu nome”.
           </p>

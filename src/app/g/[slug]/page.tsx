@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { GroupHeader } from "@/components/GroupHeader";
+import { GroupHeader, StepLine } from "@/components/GroupHeader";
 import { LoadingCard, PageShell } from "@/components/PageShell";
 import { SubmitButton } from "@/components/SubmitButton";
 import {
@@ -12,11 +12,13 @@ import {
 } from "@/components/WhatsAppShareLink";
 import {
   findGroupBySlug,
+  findPendingClaimParticipant,
   getCurrentParticipant,
   listAvailableParticipants,
 } from "@/lib/participants";
+import { readPendingVerification } from "@/lib/session";
 import { getAppUrl, publicGroupPath } from "@/lib/url";
-import { signOutAction } from "@/app/g/[slug]/actions";
+import { cancelPendingClaimAction } from "@/app/g/[slug]/actions";
 import { NamePicker } from "./NamePicker";
 
 export const metadata: Metadata = {
@@ -33,112 +35,88 @@ async function GroupContent({ params }: Pick<PageProps<"/g/[slug]">, "params">) 
     notFound();
   }
 
-  const [participants, current, appUrl] = await Promise.all([
-    listAvailableParticipants(group.id),
-    getCurrentParticipant(slug),
-    getAppUrl(),
-  ]);
   const basePath = publicGroupPath(group.slug);
-  const shareMessage = groupInviteMessage(group.name, `${appUrl}${basePath}`);
 
-  const shareSection = (
-    <div className="flex flex-col items-center gap-3 border-t-2 border-biscuit pt-8 text-center">
-      <p className="text-[0.9375rem] text-pretty text-holly-deep">
-        Falta alguém da família abrir o link?
-      </p>
-      <WhatsAppShareLink
-        message={shareMessage}
-        label="Enviar o link no WhatsApp"
-        className="tin-btn-whatsapp w-full"
-      />
-    </div>
-  );
-
-  if (current) {
-    const name = current.participant.name;
-
-    return (
-      <>
-        <GroupHeader group={group} />
-
-        <section
-          className="flex flex-col items-center gap-6 text-center"
-          aria-labelledby="welcome-title"
-        >
-          <div>
-            <h1
-              id="welcome-title"
-              className="text-3xl font-semibold text-balance break-words text-holly sm:text-4xl"
-            >
-              Olá, {name}!
-            </h1>
-            <p className="mt-2 max-w-[30rem] text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
-              Na sua área você vê quem tirou e monta a sua lista de desejos.
-            </p>
-          </div>
-
-          <Link
-            href={`${basePath}/minha-area`}
-            className="tin-btn-primary w-full sm:w-auto sm:min-w-72"
-          >
-            Ir para minha área
-          </Link>
-
-          <form action={signOutAction.bind(null, group.slug)}>
-            <SubmitButton
-              pendingLabel="Saindo..."
-              className="tin-btn-quiet text-center text-holly-deep"
-            >
-              Não é {name}? Trocar de pessoa
-            </SubmitButton>
-          </form>
-        </section>
-
-        {shareSection}
-      </>
-    );
+  if (await getCurrentParticipant(slug)) {
+    redirect(`${basePath}/minha-area`);
   }
 
+  const [participants, pending, appUrl] = await Promise.all([
+    listAvailableParticipants(group.id),
+    readPendingVerification(group.slug),
+    getAppUrl(),
+  ]);
+  const pendingClaim = await findPendingClaimParticipant(group.id, pending);
+  const shareMessage = groupInviteMessage(group.name, `${appUrl}${basePath}`);
   const hasNames = participants.length > 0;
   const longList = participants.length > 6;
 
   return (
     <>
-      <GroupHeader group={group} />
+      {pendingClaim && (
+        <section
+          className="tin-panel flex flex-col items-center gap-4 text-center"
+          aria-labelledby="pending-claim-title"
+        >
+          <p
+            id="pending-claim-title"
+            className="text-[1.0625rem] font-semibold text-balance break-words text-ink"
+          >
+            Você estava confirmando{" "}
+            <strong className="text-berry">{pendingClaim.name}</strong>.
+          </p>
+          <div className="flex w-full flex-col items-center gap-2">
+            <Link
+              href={`${basePath}/verificar`}
+              className="tin-btn-primary w-full sm:w-auto sm:min-w-72"
+            >
+              Digitar o código
+            </Link>
+            <form action={cancelPendingClaimAction.bind(null, group.slug)}>
+              <SubmitButton
+                pendingLabel="Liberando o nome..."
+                className="tin-btn-quiet text-center break-words text-holly-deep"
+              >
+                Não sou {pendingClaim.name}
+              </SubmitButton>
+            </form>
+          </div>
+        </section>
+      )}
 
       <section className="flex flex-col gap-6" aria-labelledby="names-title">
-        <div className="flex flex-col items-center gap-2 text-center">
+        <header className="flex flex-col items-center gap-3 text-center">
           <h1
             id="names-title"
             className="text-3xl font-semibold text-balance text-holly sm:text-4xl"
           >
             Quem é você?
           </h1>
+          {hasNames && <StepLine step={1} />}
+          <GroupHeader group={group} />
           {hasNames && (
-            <>
+            <div className="flex flex-col items-center gap-1">
               <p className="text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
                 Toque no seu nome para descobrir quem você tirou.
               </p>
               <Link
                 href={`${basePath}/voltar`}
-                className="tin-link text-[0.9375rem]"
+                className="tin-link-block text-[0.9375rem]"
               >
                 Já escolhi meu nome
               </Link>
-            </>
+            </div>
           )}
-        </div>
+        </header>
 
         {hasNames ? (
           <NamePicker basePath={basePath} participants={participants} />
         ) : (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-holly bg-biscuit px-4 py-6 text-center">
+          <div className="tin-empty flex flex-col items-center gap-3">
             <p className="text-[1.0625rem] font-semibold text-ink">
               Todos os nomes já foram escolhidos.
             </p>
-            <p className="text-[0.9375rem] leading-normal text-pretty text-holly-deep">
-              Se você já escolheu o seu, entre de novo com o seu e-mail.
-            </p>
+            <p>Se você já escolheu o seu, entre de novo com o seu e-mail.</p>
             <Link
               href={`${basePath}/voltar`}
               className="tin-btn-secondary mt-1 w-full sm:w-auto"
@@ -155,7 +133,15 @@ async function GroupContent({ params }: Pick<PageProps<"/g/[slug]">, "params">) 
         </Link>
       )}
 
-      {shareSection}
+      <div className="flex flex-col items-center gap-3 border-t-2 border-biscuit pt-8 text-center">
+        <p className="text-[0.9375rem] text-pretty text-holly-deep">
+          Falta alguém da família abrir o link?
+        </p>
+        <WhatsAppShareLink
+          message={shareMessage}
+          className="tin-btn-secondary w-full"
+        />
+      </div>
     </>
   );
 }

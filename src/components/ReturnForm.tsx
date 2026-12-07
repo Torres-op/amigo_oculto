@@ -11,11 +11,12 @@ import { SubmitButton } from "@/components/SubmitButton";
 
 interface ReturnFormProps {
   slug: string;
+  fromMyArea: boolean;
 }
 
 const initialState: EntryFormState = { status: "idle" };
 
-export function ReturnForm({ slug }: ReturnFormProps) {
+export function ReturnForm({ slug, fromMyArea }: ReturnFormProps) {
   const [state, formAction] = useActionState(
     requestReturnCodeAction.bind(null, slug),
     initialState,
@@ -30,13 +31,19 @@ export function ReturnForm({ slug }: ReturnFormProps) {
           id="return-title"
           className="text-3xl font-semibold text-balance text-holly sm:text-4xl"
         >
-          Já escolhi meu nome
+          Entrar de novo
         </h1>
         <p className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
           Informe o e-mail que você usou quando escolheu o seu nome. Vamos
           enviar um código para você entrar de novo.
         </p>
       </header>
+
+      {fromMyArea && (
+        <p className="tin-panel text-center text-[1.0625rem] leading-relaxed font-semibold text-pretty text-ink">
+          Para abrir sua área neste navegador, confirme seu e-mail.
+        </p>
+      )}
 
       <form action={formAction} className="flex flex-col gap-5">
         <div>

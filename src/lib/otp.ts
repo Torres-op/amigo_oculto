@@ -121,3 +121,31 @@ export async function verifyOtp(
     ? { status: "invalid", remainingAttempts }
     : { status: "locked" };
 }
+
+export interface ActiveOtp {
+  email: string;
+  sentAt: Date;
+}
+
+export async function findActiveOtp(
+  participantId: string,
+  now: Date = new Date(),
+): Promise<ActiveOtp | null> {
+  await connectToDatabase();
+
+  const otp = await OtpCode.findOne({
+    participantId,
+    expiresAt: { $gt: now },
+  })
+    .sort({ createdAt: -1 })
+    .select("email createdAt")
+    .lean();
+
+  return otp ? { email: otp.email, sentAt: otp.createdAt } : null;
+}
+
+export function resendWaitSeconds(sentAt: Date, now: Date = new Date()): number {
+  const elapsed = now.getTime() - sentAt.getTime();
+
+  return Math.max(0, Math.ceil((OTP_RESEND_INTERVAL_MS - elapsed) / 1000));
+}

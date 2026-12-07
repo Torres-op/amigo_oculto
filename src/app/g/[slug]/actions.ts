@@ -9,6 +9,8 @@ import {
   findClaimedParticipantByEmail,
   findGroupBySlug,
   findParticipantInGroup,
+  findPendingClaimForEmail,
+  findPendingClaimParticipant,
   isEmailUsedByAnotherParticipant,
   releaseReservation,
   reserveParticipant,
@@ -29,7 +31,12 @@ export type EntryField = "email" | "code";
 
 export type EntryFormState =
   | { status: "idle" }
-  | { status: "error"; message: string; field?: EntryField }
+  | {
+      status: "error";
+      message: string;
+      field?: EntryField;
+      retryAfterSeconds?: number;
+    }
   | { status: "success"; message: string };
 
 const RETURN_CODE_MESSAGE =
@@ -40,6 +47,7 @@ const NAME_TAKEN_MESSAGE =
   "Esse nome acabou de ser escolhido por outra pessoa.";
 const UNEXPECTED_ERROR_MESSAGE =
   "Algo deu errado. Tente novamente em instantes.";
+const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
 const EMAIL_IN_USE_MESSAGE =
   "Cada pessoa precisa de um e-mail diferente. Se você está entrando por outra pessoa, use um e-mail dela ou outro seu.";
 
@@ -188,10 +196,12 @@ export async function requestClaimCodeAction(
   redirect(`${publicGroupPath(slug)}/verificar`);
 }
 
+type ReturnOutcome = EntryFormState | "code_sent" | "claim_pending";
+
 async function startReturn(
   slug: string,
   rawEmail: string,
-): Promise<EntryFormState | null> {
+): Promise<ReturnOutcome> {
   const parsedEmail = emailSchema.safeParse(rawEmail);
 
   if (!parsedEmail.success) {
@@ -203,6 +213,12 @@ async function startReturn(
 
   if (!group) {
     return error("Não encontramos esse amigo secreto.");
+  }
+
+  const pending = await readPendingVerification(slug);
+
+  if (await findPendingClaimForEmail(group.id, pending, email)) {
+    return "claim_pending";
   }
 
   const participant = await findClaimedParticipantByEmail(group.id, email);
@@ -226,7 +242,7 @@ async function startReturn(
     purpose: "return",
   });
 
-  return null;
+  return "code_sent";
 }
 
 export async function requestReturnCodeAction(
@@ -234,7 +250,7 @@ export async function requestReturnCodeAction(
   _previousState: EntryFormState,
   formData: FormData,
 ): Promise<EntryFormState> {
-  let result: EntryFormState | null;
+  let result: ReturnOutcome;
 
   try {
     result = await startReturn(slug, readText(formData, "email"));
@@ -243,7 +259,11 @@ export async function requestReturnCodeAction(
     return error(UNEXPECTED_ERROR_MESSAGE);
   }
 
-  if (result) {
+  if (result === "claim_pending") {
+    redirect(`${publicGroupPath(slug)}/verificar?continuar=1`);
+  }
+
+  if (result !== "code_sent") {
     return result;
   }
 
@@ -406,7 +426,11 @@ async function resendCode(slug: string): Promise<EntryFormState> {
   const otp = await createOtp(participant.id, pending.email);
 
   if (otp.status === "rate_limited") {
-    return error(rateLimitMessage(otp.retryAfterSeconds));
+    return {
+      status: "error",
+      message: rateLimitMessage(otp.retryAfterSeconds),
+      retryAfterSeconds: otp.retryAfterSeconds,
+    };
   }
 
   if (!(await sendAccessCode(group, participant.name, pending.email, otp.code))) {
@@ -425,6 +449,30 @@ export async function resendCodeAction(slug: string): Promise<EntryFormState> {
     console.error("Failed to resend code", unexpectedError);
     return error(UNEXPECTED_ERROR_MESSAGE);
   }
+}
+
+export async function cancelPendingClaimAction(slug: string): Promise<void> {
+  if (!SLUG_PATTERN.test(slug)) {
+    redirect("/");
+  }
+
+  try {
+    const loaded = await loadPendingForGroup(slug);
+    const participant = loaded
+      ? await findPendingClaimParticipant(loaded.group.id, loaded.pending)
+      : null;
+
+    if (loaded && participant) {
+      await discardOtps(participant.id);
+      await releaseReservation(loaded.group.id, participant.id);
+    }
+
+    await clearPendingVerification(slug);
+  } catch (unexpectedError) {
+    console.error("Failed to cancel pending claim", unexpectedError);
+  }
+
+  redirect(publicGroupPath(slug));
 }
 
 export async function signOutAction(slug: string): Promise<void> {

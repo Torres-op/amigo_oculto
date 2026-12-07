@@ -2,7 +2,8 @@ import { Types } from "mongoose";
 import { cache } from "react";
 import { connectToDatabase } from "@/lib/db";
 import { compareNames } from "@/lib/format";
-import { readSession } from "@/lib/session";
+import { findActiveOtp } from "@/lib/otp";
+import { readSession, type PendingVerification } from "@/lib/session";
 import { Group } from "@/models/Group";
 import { OTP_TTL_MS } from "@/models/OtpCode";
 import { Participant, type Wish } from "@/models/Participant";
@@ -208,6 +209,48 @@ export async function releaseReservation(
     { _id: participantId, groupId, claimed: false },
     { $set: { pendingClaimUntil: null } },
   );
+}
+
+export async function findPendingClaimParticipant(
+  groupId: string,
+  pending: PendingVerification | null,
+  now: Date = new Date(),
+): Promise<ParticipantSummary | null> {
+  if (
+    !pending ||
+    pending.purpose !== "claim" ||
+    pending.groupId !== groupId ||
+    !pending.participantId
+  ) {
+    return null;
+  }
+
+  const participant = await findParticipantInGroup(
+    groupId,
+    pending.participantId,
+    now,
+  );
+
+  if (!participant || participant.claimed || !participant.reservationActive) {
+    return null;
+  }
+
+  const otp = await findActiveOtp(participant.id, now);
+
+  return otp?.email === pending.email ? participant : null;
+}
+
+export async function findPendingClaimForEmail(
+  groupId: string,
+  pending: PendingVerification | null,
+  email: string,
+  now: Date = new Date(),
+): Promise<ParticipantSummary | null> {
+  if (pending?.email !== email) {
+    return null;
+  }
+
+  return findPendingClaimParticipant(groupId, pending, now);
 }
 
 export async function completeClaim(

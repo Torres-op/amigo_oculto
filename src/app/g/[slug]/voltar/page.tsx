@@ -7,13 +7,13 @@ import { ReturnForm } from "@/components/ReturnForm";
 import { findGroupBySlug } from "@/lib/participants";
 
 export const metadata: Metadata = {
-  title: "Já escolhi meu nome",
+  title: "Entrar de novo",
 };
 
 type ReturnPageProps = PageProps<"/g/[slug]/voltar">;
 
-async function ReturnContent({ params }: Pick<ReturnPageProps, "params">) {
-  const { slug } = await params;
+async function ReturnContent({ params, searchParams }: ReturnPageProps) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   await connection();
 
   const group = await findGroupBySlug(slug);
@@ -22,14 +22,16 @@ async function ReturnContent({ params }: Pick<ReturnPageProps, "params">) {
     notFound();
   }
 
-  return <ReturnForm slug={group.slug} />;
+  return (
+    <ReturnForm slug={group.slug} fromMyArea={query.de === "minha-area"} />
+  );
 }
 
-export default function ReturnPage({ params }: ReturnPageProps) {
+export default function ReturnPage({ params, searchParams }: ReturnPageProps) {
   return (
     <PageShell>
       <Suspense fallback={<LoadingCard />}>
-        <ReturnContent params={params} />
+        <ReturnContent params={params} searchParams={searchParams} />
       </Suspense>
     </PageShell>
   );

@@ -7,6 +7,7 @@ import {
   type EntryFormState,
 } from "@/app/g/[slug]/actions";
 import { FormMessage } from "@/components/FormMessage";
+import { StepLine } from "@/components/GroupHeader";
 import { SubmitButton } from "@/components/SubmitButton";
 
 interface ClaimFormProps {
@@ -38,6 +39,7 @@ export function ClaimForm({
         >
           Você é {participantName}?
         </h1>
+        <StepLine step={2} />
         <p className="max-w-[30rem] text-[1.0625rem] leading-relaxed text-pretty text-ink">
           Depois de confirmar, você verá quem tirou e esse nome sai da lista.
           Só continue se você for mesmo{" "}
@@ -80,14 +82,6 @@ export function ClaimForm({
         </div>
 
         <div className="flex flex-col gap-4 pt-1">
-          <p className="flex flex-col items-center gap-1.5 text-center text-[0.9375rem] font-semibold text-balance text-holly-deep">
-            <span aria-hidden="true" className="flex gap-1">
-              <span className="size-2.5 rounded-full bg-holly" />
-              <span className="size-2.5 rounded-full bg-holly" />
-              <span className="size-2.5 rounded-full border-2 border-holly" />
-            </span>
-            Passo 2 de 3: depois é só digitar o código do e-mail.
-          </p>
           <SubmitButton pendingLabel="Enviando código...">
             Sim, sou {participantName}
           </SubmitButton>

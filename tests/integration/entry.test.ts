@@ -5,11 +5,14 @@ import {
   completeClaim,
   findClaimedParticipantByEmail,
   findParticipantInGroup,
+  findPendingClaimForEmail,
+  findPendingClaimParticipant,
   isEmailUsedByAnotherParticipant,
   listAvailableParticipants,
   releaseReservation,
   reserveParticipant,
 } from "@/lib/participants";
+import type { PendingVerification } from "@/lib/session";
 import { createGroupSchema } from "@/lib/validation";
 import { Group } from "@/models/Group";
 import { OtpCode } from "@/models/OtpCode";
@@ -246,5 +249,92 @@ describe.skipIf(!testUri)("participant entry with MongoDB", () => {
         new Date(Date.now() + 11 * 60 * 1000),
       ),
     ).toEqual({ status: "expired" });
+  });
+
+  describe("pending claim continuation", () => {
+    function claimPending(email: string): PendingVerification {
+      return {
+        groupId: group.groupId,
+        participantId: group.ids.Ana,
+        email,
+        purpose: "claim",
+      };
+    }
+
+    async function startClaim(email: string): Promise<void> {
+      await reserveParticipant(group.groupId, group.ids.Ana, false);
+      await createOtp(group.ids.Ana, email);
+    }
+
+    it("keeps a pending claim when the same email asks to enter again", async () => {
+      await startClaim("ana@example.com");
+
+      const found = await findPendingClaimForEmail(
+        group.groupId,
+        claimPending("ana@example.com"),
+        "ana@example.com",
+      );
+
+      expect(found?.name).toBe("Ana");
+    });
+
+    it("ignores the pending claim for a different email", async () => {
+      await startClaim("ana@example.com");
+
+      expect(
+        await findPendingClaimForEmail(
+          group.groupId,
+          claimPending("ana@example.com"),
+          "outra@example.com",
+        ),
+      ).toBeNull();
+    });
+
+    it("ignores pending returns, other groups and expired reservations", async () => {
+      const other = await createTestGroup();
+
+      await startClaim("ana@example.com");
+
+      expect(
+        await findPendingClaimForEmail(
+          group.groupId,
+          { ...claimPending("ana@example.com"), purpose: "return" },
+          "ana@example.com",
+        ),
+      ).toBeNull();
+      expect(
+        await findPendingClaimParticipant(
+          other.groupId,
+          claimPending("ana@example.com"),
+        ),
+      ).toBeNull();
+      expect(
+        await findPendingClaimParticipant(
+          group.groupId,
+          claimPending("ana@example.com"),
+          new Date(Date.now() + 11 * 60 * 1000),
+        ),
+      ).toBeNull();
+    });
+
+    it("stops matching once the reservation is released or the code belongs to another email", async () => {
+      await startClaim("ana@example.com");
+
+      expect(
+        await findPendingClaimParticipant(
+          group.groupId,
+          claimPending("trocado@example.com"),
+        ),
+      ).toBeNull();
+
+      await releaseReservation(group.groupId, group.ids.Ana);
+
+      expect(
+        await findPendingClaimParticipant(
+          group.groupId,
+          claimPending("ana@example.com"),
+        ),
+      ).toBeNull();
+    });
   });
 });
