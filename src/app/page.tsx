@@ -9,7 +9,7 @@ const STEPS = [
   {
     title: "Crie o grupo",
     description:
-      "Informe os nomes e quem não pode se tirar. O sorteio acontece na hora e você recebe um link de admin só seu.",
+      "Informe os nomes e quem não pode se tirar. O sorteio acontece na hora e você recebe um link de organizador só seu.",
     cardTilt: "-rotate-[0.6deg]",
     stampTilt: "rotate-[5deg]",
   },

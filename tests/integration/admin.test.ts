@@ -3,6 +3,7 @@ import {
   addParticipantToDraw,
   findGroupByAdminToken,
   listAdminParticipants,
+  listExclusionPairNames,
   redrawGroup,
   releaseParticipant,
   removeParticipantFromDraw,
@@ -164,6 +165,35 @@ describe.skipIf(!testUri)("admin panel with MongoDB", () => {
     expect(participants[1].claimed).toBe(false);
     expect(serialized).not.toContain("maria@gmail.com");
     expect(serialized).not.toContain("receiver");
+  });
+
+  it("names the exclusion pairs and skips removed participants", async () => {
+    const participants = await listAdminParticipants(group.id);
+    const { names } = await snapshot(group.id);
+    const removedId = new Participant()._id.toString();
+
+    expect(listExclusionPairNames(group.exclusions, participants)).toEqual([
+      {
+        key: [names.get("Ana"), names.get("Bruno")].sort().join(":"),
+        names: ["Ana", "Bruno"],
+      },
+    ]);
+
+    const pairs = listExclusionPairNames(
+      [
+        [names.get("Davi")!, names.get("Carla")!],
+        [names.get("Bruno")!, names.get("Ana")!],
+        ...group.exclusions,
+        [names.get("Carla")!, removedId],
+      ],
+      participants,
+    );
+
+    expect(pairs.map((pair) => pair.names)).toEqual([
+      ["Ana", "Bruno"],
+      ["Carla", "Davi"],
+    ]);
+    expect(listExclusionPairNames([], participants)).toEqual([]);
   });
 
   it("updates the group details", async () => {

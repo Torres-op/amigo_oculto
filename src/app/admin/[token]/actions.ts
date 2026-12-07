@@ -21,7 +21,7 @@ export type AdminFormState =
   | { status: "warning"; message: string };
 
 const INVALID_LINK_MESSAGE =
-  "Este link de admin não é válido. Confira se copiou o endereço inteiro.";
+  "Este link de organizador não é válido. Confira se copiou o endereço inteiro.";
 const UNEXPECTED_ERROR_MESSAGE =
   "Algo deu errado. Tente novamente em instantes.";
 const CONFLICT_MESSAGE =

@@ -5,6 +5,7 @@ import { DrawError } from "@/lib/draw";
 import { createGroupWithDraw } from "@/lib/groups";
 import { adminPath, getAppUrl, publicGroupPath } from "@/lib/url";
 import {
+  MIN_GROUP_PARTICIPANTS,
   createGroupSchema,
   toFieldErrors,
   type CreateGroupField,
@@ -12,10 +13,16 @@ import {
 } from "@/lib/validation";
 
 const CREATE_GROUP_FIELDS: readonly CreateGroupField[] = [
-  "budget",
   "participants",
   "exclusions",
+  "budget",
 ];
+
+const FIELD_SUMMARIES: Partial<Record<CreateGroupField, string>> = {
+  participants: "Confira os participantes",
+  exclusions: "Confira quem não pode se tirar",
+  budget: "Confira o valor do presente",
+};
 
 export type CreateGroupState =
   | { status: "idle" }
@@ -45,23 +52,51 @@ function readJson(formData: FormData, key: string): unknown {
   }
 }
 
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLocaleLowerCase("pt-BR") + text.slice(1);
+}
+
+function errorSummary(
+  fieldErrors: FieldErrors<CreateGroupField>,
+  participants: unknown,
+): string {
+  const field = CREATE_GROUP_FIELDS.find((item) => fieldErrors[item]);
+
+  if (!field) {
+    return "Não foi possível criar o amigo secreto. Confira os dados e tente de novo.";
+  }
+
+  if (
+    field === "participants" &&
+    Array.isArray(participants) &&
+    participants.length < MIN_GROUP_PARTICIPANTS
+  ) {
+    return `Faltam participantes: adicione pelo menos ${MIN_GROUP_PARTICIPANTS}.`;
+  }
+
+  return `${FIELD_SUMMARIES[field] ?? "Confira os dados"}: ${lowerFirst(fieldErrors[field] ?? "")}`;
+}
+
 export async function createGroupAction(
   _previousState: CreateGroupState,
   formData: FormData,
 ): Promise<CreateGroupState> {
+  const participants = readJson(formData, "participants");
   const parsed = createGroupSchema.safeParse({
     name: FAMILY_GROUP_NAME,
     eventDate: "",
     budget: readText(formData, "budget"),
-    participants: readJson(formData, "participants"),
+    participants,
     exclusions: readJson(formData, "exclusions"),
   });
 
   if (!parsed.success) {
+    const fieldErrors = toFieldErrors(parsed.error, CREATE_GROUP_FIELDS);
+
     return {
       status: "error",
-      message: "Revise os campos destacados.",
-      fieldErrors: toFieldErrors(parsed.error, CREATE_GROUP_FIELDS),
+      message: errorSummary(fieldErrors, participants),
+      fieldErrors,
     };
   }
 

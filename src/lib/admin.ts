@@ -40,6 +40,11 @@ export interface AdminParticipant {
   maskedEmail: string | null;
 }
 
+export interface AdminExclusionPair {
+  key: string;
+  names: [string, string];
+}
+
 export interface DrawNotificationContext {
   groupName: string;
   myAreaUrl: string;
@@ -115,6 +120,38 @@ export async function listAdminParticipants(
       maskedEmail: participant.email ? maskEmail(participant.email) : null,
     }))
     .sort((first, second) => compareNames(first.name, second.name));
+}
+
+export function listExclusionPairNames(
+  exclusions: readonly Exclusion[],
+  participants: readonly { id: string; name: string }[],
+): AdminExclusionPair[] {
+  const names = new Map(
+    participants.map((participant) => [participant.id, participant.name]),
+  );
+  const pairs = new Map<string, AdminExclusionPair>();
+
+  for (const [firstId, secondId] of exclusions) {
+    const first = names.get(firstId);
+    const second = names.get(secondId);
+
+    if (!first || !second || firstId === secondId) {
+      continue;
+    }
+
+    const key = [firstId, secondId].sort().join(":");
+
+    if (!pairs.has(key)) {
+      const sorted = [first, second].sort(compareNames) as [string, string];
+      pairs.set(key, { key, names: sorted });
+    }
+  }
+
+  return [...pairs.values()].sort(
+    (left, right) =>
+      compareNames(left.names[0], right.names[0]) ||
+      compareNames(left.names[1], right.names[1]),
+  );
 }
 
 async function loadParticipantLinks(groupId: string): Promise<ParticipantLink[]> {

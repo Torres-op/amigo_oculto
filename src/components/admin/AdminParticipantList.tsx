@@ -142,15 +142,17 @@ export function AdminParticipantList({
                       <button
                         type="button"
                         onClick={() => confirm(participant.id, "release")}
+                        aria-label={`Liberar o nome de ${participant.name}`}
                         className="tin-btn-quiet text-holly-deep"
                       >
-                        Liberar
+                        Liberar nome
                       </button>
                     )}
                     {canRemove && (
                       <button
                         type="button"
                         onClick={() => confirm(participant.id, "remove")}
+                        aria-label={`Remover ${participant.name}`}
                         className="tin-btn-quiet text-berry"
                       >
                         Remover
@@ -164,7 +166,7 @@ export function AdminParticipantList({
                 <div className="flex flex-col gap-3 rounded-xl border-2 border-berry bg-parchment p-3.5">
                   <p className="text-[0.9375rem] leading-normal text-pretty text-ink">
                     {confirmation.kind === "release"
-                      ? `Liberar ${participant.name}? O nome volta para a lista, o e-mail, a sessão e a lista de desejos são apagados. O sorteio não muda.`
+                      ? `Liberar o nome de ${participant.name}? O nome volta para a lista, o e-mail, a sessão e a lista de desejos são apagados. O sorteio não muda.`
                       : `Remover ${participant.name} do grupo? Quem tirou essa pessoa vai receber outro amigo secreto e será avisado por e-mail.`}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
@@ -180,7 +182,7 @@ export function AdminParticipantList({
                           <span>Aguarde...</span>
                         </>
                       ) : confirmation.kind === "release" ? (
-                        "Sim, liberar"
+                        "Sim, liberar nome"
                       ) : (
                         "Sim, remover"
                       )}

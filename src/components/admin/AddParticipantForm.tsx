@@ -1,12 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   addParticipantAction,
   type AdminFormState,
 } from "@/app/admin/[token]/actions";
 import { FormMessage } from "@/components/FormMessage";
-import { SubmitButton } from "@/components/SubmitButton";
+import { Spinner } from "@/components/Spinner";
 import { MAX_PARTICIPANT_NAME_LENGTH } from "@/lib/validation";
 
 interface AddParticipantFormProps {
@@ -20,14 +25,39 @@ export function AddParticipantForm({
   token,
   participants,
 }: AddParticipantFormProps) {
-  const [state, formAction] = useActionState(
+  const [state, formAction, isPending] = useActionState(
     addParticipantAction.bind(null, token),
     initialState,
   );
+  const [name, setName] = useState("");
+  const [exclusionWith, setExclusionWith] = useState("");
+  const [handledState, setHandledState] = useState(state);
+
+  if (state !== handledState) {
+    setHandledState(state);
+
+    if (state.status === "success") {
+      setName("");
+      setExclusionWith("");
+    }
+  }
+
+  const selectedExclusion = participants.some(
+    (participant) => participant.id === exclusionWith,
+  )
+    ? exclusionWith
+    : "";
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
 
   return (
     <form
-      action={formAction}
+      onSubmit={handleSubmit}
       className="flex flex-col gap-5 border-t-2 border-biscuit pt-8"
       aria-labelledby="add-participant-title"
     >
@@ -55,6 +85,8 @@ export function AddParticipantForm({
           required
           maxLength={MAX_PARTICIPANT_NAME_LENGTH}
           placeholder="Ex.: Primo João"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
           className="tin-field-input mt-2"
         />
       </div>
@@ -67,7 +99,8 @@ export function AddParticipantForm({
         <select
           id="new-participant-exclusion"
           name="exclusionWith"
-          defaultValue=""
+          value={selectedExclusion}
+          onChange={(event) => setExclusionWith(event.target.value)}
           className="tin-field-input mt-2"
         >
           <option value="">Ninguém</option>
@@ -81,12 +114,21 @@ export function AddParticipantForm({
 
       <FormMessage state={state} />
 
-      <SubmitButton
-        pendingLabel="Adicionando..."
+      <button
+        type="submit"
+        disabled={isPending}
+        aria-disabled={isPending}
         className="tin-btn-primary w-full sm:w-auto sm:self-start"
       >
-        Adicionar ao sorteio
-      </SubmitButton>
+        {isPending ? (
+          <>
+            <Spinner />
+            <span>Adicionando...</span>
+          </>
+        ) : (
+          "Adicionar ao sorteio"
+        )}
+      </button>
     </form>
   );
 }

@@ -1,8 +1,12 @@
 "use client";
 
 import {
+  startTransition,
   useActionState,
+  useEffect,
+  useRef,
   useState,
+  type FormEvent,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -12,6 +16,7 @@ import { GroupCreatedSuccess } from "@/components/GroupCreatedSuccess";
 import { formatBudgetInput } from "@/lib/budget";
 import {
   MAX_GROUP_PARTICIPANTS,
+  type CreateGroupField,
   MAX_PARTICIPANT_NAME_LENGTH,
   MIN_GROUP_PARTICIPANTS,
   cleanName,
@@ -20,6 +25,8 @@ import {
 import { Spinner } from "@/components/Spinner";
 
 type ExclusionPair = [string, string];
+
+type ResolvedFields = Partial<Record<CreateGroupField, CreateGroupState>>;
 
 const initialState: CreateGroupState = { status: "idle" };
 
@@ -46,6 +53,26 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
   const [pairFirst, setPairFirst] = useState("");
   const [pairSecond, setPairSecond] = useState("");
   const [exclusionsMessage, setExclusionsMessage] = useState("");
+  const [resolved, setResolved] = useState<ResolvedFields>({});
+  const participantInputRef = useRef<HTMLInputElement>(null);
+  const pairFirstRef = useRef<HTMLSelectElement>(null);
+  const budgetRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (state.status !== "error") {
+      return;
+    }
+
+    const { fieldErrors } = state;
+
+    if (fieldErrors.participants) {
+      participantInputRef.current?.focus();
+    } else if (fieldErrors.exclusions) {
+      (pairFirstRef.current ?? participantInputRef.current)?.focus();
+    } else if (fieldErrors.budget) {
+      budgetRef.current?.focus();
+    }
+  }, [state]);
 
   if (state.status === "success") {
     return (
@@ -57,9 +84,23 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
     );
   }
 
-  const fieldErrors = state.status === "error" ? state.fieldErrors : {};
+  const submittedErrors = state.status === "error" ? state.fieldErrors : {};
+  const errorFields = Object.keys(submittedErrors) as CreateGroupField[];
+  const fieldErrors = Object.fromEntries(
+    errorFields
+      .filter((field) => resolved[field] !== state)
+      .map((field) => [field, submittedErrors[field]]),
+  ) as typeof submittedErrors;
   const participantsError = participantsMessage || fieldErrors.participants;
   const exclusionsError = exclusionsMessage || fieldErrors.exclusions;
+  const showSummary =
+    state.status === "error" &&
+    (errorFields.length === 0 ||
+      errorFields.some((field) => resolved[field] !== state));
+
+  function markResolved(field: CreateGroupField) {
+    setResolved((current) => ({ ...current, [field]: state }));
+  }
 
   function addParticipants(rawNames: string[]): string[] {
     const known = new Set(participants.map(normalizeName));
@@ -99,6 +140,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
 
     if (added.length > 0) {
       setParticipants((current) => [...current, ...added]);
+      markResolved("participants");
     }
 
     if (duplicated.length > 0) {
@@ -157,6 +199,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
     }
 
     setParticipantsMessage("");
+    markResolved("participants");
   }
 
   function handleAddExclusion() {
@@ -178,6 +221,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
     }
 
     setExclusions((current) => [...current, pair]);
+    markResolved("exclusions");
     setPairFirst("");
     setPairSecond("");
     setExclusionsMessage("");
@@ -187,12 +231,35 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
     setExclusions((current) =>
       current.filter((item) => pairKey(item) !== pairKey(pair)),
     );
+    markResolved("exclusions");
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    let submitted = participants;
+
+    if (cleanName(newParticipant)) {
+      const added = addParticipants([newParticipant]);
+
+      if (added.length === 0) {
+        participantInputRef.current?.focus();
+        return;
+      }
+
+      submitted = [...participants, ...added];
+      setNewParticipant("");
+    }
+
+    const formData = new FormData(event.currentTarget);
+    formData.set("participants", JSON.stringify(submitted));
+    startTransition(() => formAction(formData));
   }
 
   return (
     <>
       {header}
-      <form action={formAction} className="flex flex-col gap-10" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-10" noValidate>
         <input
           type="hidden"
           name="participants"
@@ -204,49 +271,28 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
           value={JSON.stringify(exclusions)}
         />
 
-        <section className="flex flex-col gap-5" aria-labelledby="event-title">
-          <h2
-            id="event-title"
-            className="text-2xl font-semibold text-balance text-holly"
-          >
-            Valor do presente
-          </h2>
-
-          <div className="sm:max-w-xs">
-            <label htmlFor="budget" className="tin-field-label">
-              Valor sugerido{" "}
-              <span className="font-normal text-holly-deep">(opcional)</span>
-            </label>
-            <input
-              id="budget"
-              name="budget"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="R$ 100,00"
-              value={budget}
-              onChange={(event) =>
-                setBudget(formatBudgetInput(event.target.value))
-              }
-              aria-invalid={fieldErrors.budget ? true : undefined}
-              aria-describedby={fieldErrors.budget ? "budget-error" : undefined}
-              className="tin-field-input mt-2 tabular-nums"
-            />
-            <FieldError id="budget-error" message={fieldErrors.budget} />
-          </div>
-        </section>
-
         <section
-          className="flex flex-col gap-5 border-t-2 border-biscuit pt-8"
+          className="flex flex-col gap-5"
           aria-labelledby="participants-title"
         >
           <div>
-            <h2
-              id="participants-title"
-              className="text-2xl font-semibold text-balance text-holly"
-            >
-              Participantes
-            </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2
+                id="participants-title"
+                className="text-2xl font-semibold text-balance text-holly"
+              >
+                Participantes
+              </h2>
+              <span
+                aria-live="polite"
+                className="text-[0.9375rem] font-semibold text-holly-deep tabular-nums"
+              >
+                {participants.length > 0 &&
+                  `${participants.length} ${
+                    participants.length === 1 ? "participante" : "participantes"
+                  }`}
+              </span>
+            </div>
             <p className="mt-2 text-[0.9375rem] leading-normal text-pretty text-holly-deep">
               Adicione pelo menos {MIN_GROUP_PARTICIPANTS} pessoas. Os nomes
               aparecem no link para cada um escolher o seu.
@@ -259,6 +305,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
             </label>
             <div className="mt-2 flex gap-2.5">
               <input
+                ref={participantInputRef}
                 id="newParticipant"
                 type="text"
                 maxLength={MAX_PARTICIPANT_NAME_LENGTH}
@@ -266,6 +313,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
                 value={newParticipant}
                 onChange={(event) => setNewParticipant(event.target.value)}
                 onKeyDown={handleNewParticipantKeyDown}
+                aria-invalid={participantsError ? true : undefined}
                 aria-describedby={
                   participantsError ? "participants-error" : undefined
                 }
@@ -279,6 +327,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
                 Adicionar
               </button>
             </div>
+            <FieldError id="participants-error" message={participantsError} />
           </div>
 
           {isBulkOpen ? (
@@ -321,11 +370,6 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
             </button>
           )}
 
-          <FieldError
-            id="participants-error"
-            message={participantsError}
-          />
-
           {participants.length > 0 ? (
             <ul className="tin-list">
               {participants.map((participant) => (
@@ -333,7 +377,9 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
                   key={normalizeName(participant)}
                   className="flex items-center justify-between gap-3 py-1 pr-1.5 pl-4"
                 >
-                  <span className="break-words text-ink">{participant}</span>
+                  <span className="min-w-0 break-words text-ink">
+                    {participant}
+                  </span>
                   <button
                     type="button"
                     onClick={() => handleRemoveParticipant(participant)}
@@ -350,11 +396,6 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
               Nenhum participante adicionado ainda.
             </p>
           )}
-
-          <p className="text-[0.9375rem] font-semibold text-holly-deep tabular-nums">
-            {participants.length}{" "}
-            {participants.length === 1 ? "participante" : "participantes"}
-          </p>
         </section>
 
         <section
@@ -389,9 +430,14 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
                     Pessoa
                   </label>
                   <select
+                    ref={pairFirstRef}
                     id="pairFirst"
                     value={pairFirst}
                     onChange={(event) => setPairFirst(event.target.value)}
+                    aria-invalid={exclusionsError ? true : undefined}
+                    aria-describedby={
+                      exclusionsError ? "exclusions-error" : undefined
+                    }
                     className="tin-field-input mt-2"
                   >
                     <option value="">Escolha...</option>
@@ -407,12 +453,15 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
                 </div>
                 <div>
                   <label htmlFor="pairSecond" className="tin-field-label">
-                    Não pode tirar
+                    E outra pessoa
                   </label>
                   <select
                     id="pairSecond"
                     value={pairSecond}
                     onChange={(event) => setPairSecond(event.target.value)}
+                    aria-describedby={
+                      exclusionsError ? "exclusions-error" : undefined
+                    }
                     className="tin-field-input mt-2"
                   >
                     <option value="">Escolha...</option>
@@ -443,10 +492,7 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
             </div>
           )}
 
-          <FieldError
-            id="exclusions-error"
-            message={exclusionsError}
-          />
+          <FieldError id="exclusions-error" message={exclusionsError} />
 
           {exclusions.length > 0 && (
             <ul className="tin-list">
@@ -455,9 +501,10 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
                   key={pairKey(pair)}
                   className="flex items-center justify-between gap-3 py-1 pr-1.5 pl-4"
                 >
-                  <span className="break-words text-ink">
+                  <span className="min-w-0 break-words text-ink">
                     {pair[0]} <span className="text-holly-deep">e</span>{" "}
-                    {pair[1]}
+                    {pair[1]}{" "}
+                    <span className="text-holly-deep">não se tiram</span>
                   </span>
                   <button
                     type="button"
@@ -473,8 +520,45 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
           )}
         </section>
 
+        <section
+          className="flex flex-col gap-5 border-t-2 border-biscuit pt-8"
+          aria-labelledby="budget-title"
+        >
+          <h2
+            id="budget-title"
+            className="text-2xl font-semibold text-balance text-holly"
+          >
+            Valor do presente
+          </h2>
+
+          <div className="sm:max-w-xs">
+            <label htmlFor="budget" className="tin-field-label">
+              Valor sugerido{" "}
+              <span className="font-normal text-holly-deep">(opcional)</span>
+            </label>
+            <input
+              ref={budgetRef}
+              id="budget"
+              name="budget"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="R$ 100,00"
+              value={budget}
+              onChange={(event) => {
+                setBudget(formatBudgetInput(event.target.value));
+                markResolved("budget");
+              }}
+              aria-invalid={fieldErrors.budget ? true : undefined}
+              aria-describedby={fieldErrors.budget ? "budget-error" : undefined}
+              className="tin-field-input mt-2 tabular-nums"
+            />
+            <FieldError id="budget-error" message={fieldErrors.budget} />
+          </div>
+        </section>
+
         <div className="flex flex-col gap-5 border-t-2 border-biscuit pt-8">
-          {state.status === "error" && (
+          {showSummary && state.status === "error" && (
             <p role="alert" className="tin-alert">
               <ErrorIcon className="mt-px size-5" />
               <span>{state.message}</span>
