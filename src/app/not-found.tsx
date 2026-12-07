@@ -23,12 +23,17 @@ export default function NotFound() {
             Não crie um grupo novo: peça o link a quem organizou.
           </p>
         </div>
-        <Link
-          href="/"
-          className="tin-btn-secondary mt-2 w-full sm:w-auto sm:min-w-72"
-        >
-          Ir para o início
-        </Link>
+        <div className="mt-2 flex w-full flex-col items-center gap-2">
+          <a
+            href="https://wa.me/"
+            className="tin-btn-primary w-full sm:w-auto sm:min-w-72"
+          >
+            Voltar ao WhatsApp
+          </a>
+          <Link href="/" className="tin-link-block text-[0.9375rem]">
+            Ir para o início
+          </Link>
+        </div>
       </section>
     </PageShell>
   );

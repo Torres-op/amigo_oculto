@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
+  cancelPendingClaimAction,
   resendCodeAction,
   verifyCodeAction,
   type EntryFormState,
@@ -75,20 +76,32 @@ function ResendButton({ remaining }: { remaining: number }) {
       type="submit"
       disabled={pending || waiting}
       aria-disabled={pending || waiting}
-      className="tin-btn-quiet gap-2 self-center text-holly-deep tabular-nums disabled:no-underline disabled:hover:bg-transparent"
+      className={`tin-btn-quiet gap-2 self-center ${waiting ? "cursor-not-allowed text-holly-deep no-underline hover:bg-transparent" : "text-holly-deep"}`}
     >
       {pending ? (
         <>
           <Spinner />
           <span>Enviando...</span>
         </>
-      ) : waiting ? (
-        `Reenviar em ${formatWait(remaining)}`
       ) : (
         "Reenviar código"
       )}
     </button>
   );
+}
+
+function resendHint(isClaim: boolean, remaining: number): string {
+  const check = isClaim
+    ? "Confira o spam"
+    : "Confira o spam e se é o mesmo e-mail que você usou na primeira vez";
+
+  if (remaining > 0) {
+    return `Não chegou? ${check}. Você pode pedir outro código em ${formatWait(remaining)}.`;
+  }
+
+  return isClaim
+    ? "Não chegou? Peça outro código."
+    : "Não chegou? Confira se é o mesmo e-mail que você usou na primeira vez ou peça outro código.";
 }
 
 export function VerifyCodeForm({
@@ -186,7 +199,7 @@ export function VerifyCodeForm({
             id="code-hint"
             className="mt-2 text-[0.9375rem] leading-normal text-pretty text-holly-deep"
           >
-            O código vale por 10 minutos. Confira também a caixa de spam.
+            O código vale por 10 minutos.
           </p>
         </div>
 
@@ -199,25 +212,33 @@ export function VerifyCodeForm({
         </SubmitButton>
       </form>
 
-      <form
-        action={resendAction}
-        className="flex flex-col items-center gap-3 border-t-2 border-biscuit pt-8 text-center"
-      >
-        <p className="text-[0.9375rem] leading-normal text-pretty text-holly-deep">
-          {isClaim
-            ? "Não chegou em 2 minutos? Confira o e-mail digitado ou use outro e-mail."
-            : "Não chegou? Confira se é o mesmo e-mail que você usou na primeira vez."}
-        </p>
-        <div className="w-full empty:hidden">
-          <FormMessage state={resendState} />
-        </div>
-        <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-4">
+      <div className="flex flex-col items-center gap-2 border-t-2 border-biscuit pt-8 text-center">
+        <form
+          action={resendAction}
+          className="flex w-full flex-col items-center gap-2"
+        >
+          <p className="text-[0.9375rem] leading-normal text-pretty text-holly-deep tabular-nums">
+            {resendHint(isClaim, remaining)}
+          </p>
+          <div className="w-full empty:hidden">
+            <FormMessage state={resendState} />
+          </div>
           <ResendButton remaining={remaining} />
-          <Link href={restartHref} className="tin-link-block text-[0.9375rem]">
-            Usar outro e-mail
-          </Link>
-        </div>
-      </form>
+        </form>
+        <Link href={restartHref} className="tin-link-block text-[0.9375rem]">
+          Usar outro e-mail
+        </Link>
+        {isClaim && participantName && (
+          <form action={cancelPendingClaimAction.bind(null, slug)}>
+            <SubmitButton
+              pendingLabel="Liberando o nome..."
+              className="tin-btn-quiet text-center break-words text-holly-deep"
+            >
+              Não sou {participantName}
+            </SubmitButton>
+          </form>
+        )}
+      </div>
     </section>
   );
 }

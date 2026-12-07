@@ -5,6 +5,9 @@ import {
   completeClaim,
   findGroupBySlug,
   listAvailableParticipants,
+  listParticipantEntries,
+  releaseReservation,
+  reserveParticipant,
 } from "@/lib/participants";
 import { createGroupSchema } from "@/lib/validation";
 import { getReceiverView } from "@/lib/wishes";
@@ -38,6 +41,7 @@ describe.skipIf(!testUri)("public data exposure", () => {
   let slug: string;
   let groupId: string;
   let anaId: string;
+  let brunoId: string;
 
   beforeAll(async () => {
     await connectTestDatabase("privacy");
@@ -58,6 +62,9 @@ describe.skipIf(!testUri)("public data exposure", () => {
     groupId = group?.id ?? "";
     anaId = String(
       participants.find((participant) => participant.name === "Ana")?._id,
+    );
+    brunoId = String(
+      participants.find((participant) => participant.name === "Bruno")?._id,
     );
 
     await completeClaim(groupId, anaId, "ana@example.com");
@@ -85,6 +92,27 @@ describe.skipIf(!testUri)("public data exposure", () => {
       Array.from({ length: 3 }, () => ["id", "name"]),
     );
     expectNoPrivateData(available);
+  });
+
+  it("lists every name with only id, name and entry status", async () => {
+    await reserveParticipant(groupId, brunoId, false);
+
+    try {
+      const entries = await listParticipantEntries(groupId);
+
+      expect(entries.map((entry) => Object.keys(entry).sort())).toEqual(
+        Array.from({ length: 4 }, () => ["id", "name", "status"]),
+      );
+      expect(entries.map(({ name, status }) => [name, status])).toEqual([
+        ["Carla", "available"],
+        ["Davi", "available"],
+        ["Ana", "taken"],
+        ["Bruno", "reserved"],
+      ]);
+      expectNoPrivateData(entries);
+    } finally {
+      await releaseReservation(groupId, brunoId);
+    }
   });
 
   it("shows only the name and wishes of a receiver", async () => {

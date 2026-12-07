@@ -14,7 +14,7 @@ import {
   findGroupBySlug,
   findPendingClaimParticipant,
   getCurrentParticipant,
-  listAvailableParticipants,
+  listParticipantEntries,
 } from "@/lib/participants";
 import { readPendingVerification } from "@/lib/session";
 import { getAppUrl, publicGroupPath } from "@/lib/url";
@@ -42,26 +42,48 @@ async function GroupContent({ params }: Pick<PageProps<"/g/[slug]">, "params">) 
   }
 
   const [participants, pending, appUrl] = await Promise.all([
-    listAvailableParticipants(group.id),
+    listParticipantEntries(group.id),
     readPendingVerification(group.slug),
     getAppUrl(),
   ]);
   const pendingClaim = await findPendingClaimParticipant(group.id, pending);
   const shareMessage = groupInviteMessage(group.name, `${appUrl}${basePath}`);
-  const hasNames = participants.length > 0;
-  const longList = participants.length > 6;
+  const hasNames = participants.some(
+    (participant) => participant.status === "available",
+  );
+  const listHeading = pendingClaim ? (
+    <h2
+      id="names-title"
+      className="text-2xl font-semibold text-balance break-words text-holly sm:text-3xl"
+    >
+      Não é {pendingClaim.name}? Escolha seu nome
+    </h2>
+  ) : (
+    <h1
+      id="names-title"
+      className="text-3xl font-semibold text-balance text-holly sm:text-4xl"
+    >
+      Quem é você?
+    </h1>
+  );
 
   return (
     <>
       {pendingClaim && (
         <section
-          className="tin-panel flex flex-col items-center gap-4 text-center"
+          className="tin-panel flex flex-col items-center gap-4 px-5 py-6 text-center sm:px-8 sm:py-8"
           aria-labelledby="pending-claim-title"
         >
-          <p
-            id="pending-claim-title"
-            className="text-[1.0625rem] font-semibold text-balance break-words text-ink"
-          >
+          <div className="flex flex-col items-center gap-3">
+            <h1
+              id="pending-claim-title"
+              className="text-3xl font-semibold text-balance text-holly sm:text-4xl"
+            >
+              Continue de onde parou
+            </h1>
+            <StepLine step={3} />
+          </div>
+          <p className="text-[1.0625rem] leading-relaxed text-pretty break-words text-ink">
             Você estava confirmando{" "}
             <strong className="text-berry">{pendingClaim.name}</strong>.
           </p>
@@ -86,31 +108,28 @@ async function GroupContent({ params }: Pick<PageProps<"/g/[slug]">, "params">) 
 
       <section className="flex flex-col gap-6" aria-labelledby="names-title">
         <header className="flex flex-col items-center gap-3 text-center">
-          <h1
-            id="names-title"
-            className="text-3xl font-semibold text-balance text-holly sm:text-4xl"
-          >
-            Quem é você?
-          </h1>
-          {hasNames && <StepLine step={1} />}
+          {listHeading}
+          {hasNames && !pendingClaim && <StepLine step={1} />}
           <GroupHeader group={group} />
-          {hasNames && (
-            <div className="flex flex-col items-center gap-1">
-              <p className="text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
-                Toque no seu nome para descobrir quem você tirou.
-              </p>
-              <Link
-                href={`${basePath}/voltar`}
-                className="tin-link-block text-[0.9375rem]"
-              >
-                Já escolhi meu nome
-              </Link>
-            </div>
+          {hasNames && !pendingClaim && (
+            <p className="text-[1.0625rem] leading-relaxed text-pretty text-holly-deep">
+              Escolha o seu nome para descobrir quem você tirou.
+            </p>
           )}
         </header>
 
         {hasNames ? (
-          <NamePicker basePath={basePath} participants={participants} />
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-full">
+              <NamePicker basePath={basePath} participants={participants} />
+            </div>
+            <Link
+              href={`${basePath}/voltar`}
+              className="tin-link-block text-[0.9375rem]"
+            >
+              Já escolhi meu nome
+            </Link>
+          </div>
         ) : (
           <div className="tin-empty flex flex-col items-center gap-3">
             <p className="text-[1.0625rem] font-semibold text-ink">
@@ -126,12 +145,6 @@ async function GroupContent({ params }: Pick<PageProps<"/g/[slug]">, "params">) 
           </div>
         )}
       </section>
-
-      {longList && (
-        <Link href={`${basePath}/voltar`} className="tin-btn-secondary w-full">
-          Já escolhi meu nome
-        </Link>
-      )}
 
       <div className="flex flex-col items-center gap-3 border-t-2 border-biscuit pt-8 text-center">
         <p className="text-[0.9375rem] text-pretty text-holly-deep">

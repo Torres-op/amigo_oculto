@@ -23,6 +23,14 @@ export interface AvailableParticipant {
   name: string;
 }
 
+export type ParticipantEntryStatus = "available" | "taken" | "reserved";
+
+export interface ParticipantEntry {
+  id: string;
+  name: string;
+  status: ParticipantEntryStatus;
+}
+
 export interface ParticipantSummary {
   id: string;
   name: string;
@@ -110,6 +118,51 @@ export async function listAvailableParticipants(
       name: participant.name,
     }))
     .sort((first, second) => compareNames(first.name, second.name));
+}
+
+function entryStatus(
+  claimed: boolean,
+  pendingClaimUntil: Date | null,
+  now: Date,
+): ParticipantEntryStatus {
+  if (claimed) {
+    return "taken";
+  }
+
+  return pendingClaimUntil !== null &&
+    pendingClaimUntil.getTime() >= now.getTime()
+    ? "reserved"
+    : "available";
+}
+
+export async function listParticipantEntries(
+  groupId: string,
+  now: Date = new Date(),
+): Promise<ParticipantEntry[]> {
+  await connectToDatabase();
+
+  const participants = await Participant.find({ groupId })
+    .select("name claimed pendingClaimUntil")
+    .lean();
+
+  return participants
+    .map((participant) => ({
+      id: participant._id.toString(),
+      name: participant.name,
+      status: entryStatus(
+        participant.claimed,
+        participant.pendingClaimUntil,
+        now,
+      ),
+    }))
+    .sort((first, second) => {
+      const firstAvailable = first.status === "available" ? 0 : 1;
+      const secondAvailable = second.status === "available" ? 0 : 1;
+
+      return (
+        firstAvailable - secondAvailable || compareNames(first.name, second.name)
+      );
+    });
 }
 
 export async function findParticipantInGroup(

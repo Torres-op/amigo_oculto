@@ -69,7 +69,7 @@ async function ClaimContent({ params }: Pick<ClaimPageProps, "params">) {
         <p>
           Outra pessoa escolheu <strong>{participant.name}</strong> agora há
           pouco e está confirmando o e-mail. Se não foi você, tente de novo em
-          alguns minutos.
+          até 10 minutos ou peça para quem organizou liberar a reserva.
         </p>
       </NoticeCard>
     );
