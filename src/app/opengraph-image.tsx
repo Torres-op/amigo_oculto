@@ -15,9 +15,9 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#fbf8f3",
-          borderTop: "24px solid #7f1d1d",
-          borderBottom: "24px solid #1f5132",
+          background: "#faf3ea",
+          borderTop: "24px solid #a51e2a",
+          borderBottom: "24px solid #14422b",
           fontFamily: "sans-serif",
         }}
       >
@@ -38,7 +38,7 @@ export default function OpenGraphImage() {
             marginTop: 24,
             fontSize: 108,
             fontWeight: 700,
-            color: "#7f1d1d",
+            color: "#a51e2a",
           }}
         >
           Los Torres Lustosa
