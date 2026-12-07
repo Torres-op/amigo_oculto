@@ -215,6 +215,18 @@ Links que a pessoa precisa copiar (link da família, link do organizador) aparec
 ### Cartão de Desejo
 Um único estilo para a lista de quem a pessoa tirou e para a própria lista. Desejos por texto não têm miniatura; desejos por link sem imagem têm um quadro de 48 px com ícone de link; com imagem, a miniatura tem 80 px. Na própria lista, só entram as ações Editar e Remover. O formulário "Adicionar desejo" fica recolhido atrás de um botão secundário, aberto por padrão quando a lista está vazia, e o tipo "Por texto" vem primeiro.
 
+### Estado Vazio
+Todo estado vazio usa a mesma caixa (`tin-empty`): borda tracejada de 2 px em Ouro Envelhecido sobre Neve, texto Verde Pinheiro Fundo centralizado, com uma frase que diz o próximo passo. O tracejado verde fica reservado ao chip "Aguardando" e ao anel do cartão de revelação.
+
+### Links de Texto
+Links soltos (fora de uma frase), como "Voltar ao início", "Já escolhi meu nome" e "Usar outro e-mail", usam `tin-link-block`, com 44 px de área de toque. Botões discretos (`tin-btn-quiet`) têm sublinhado sempre visível, para não parecerem texto comum no celular.
+
+### Passos do Participante
+Uma linha de três pontos com "Passo 1 de 3", "Passo 2 de 3" e "Passo 3 de 3" fica logo abaixo do título na escolha de nome, na confirmação e no código. Quem já tem sessão vai direto para a Minha área; quem tem uma confirmação pendente vê "Você estava confirmando Fulano" no topo da página do grupo.
+
+### Painel do Organizador
+Depois de criar o grupo, a organizadora vai para o próprio painel com o aviso "Tudo pronto!" no topo, e o endereço da página é o link de organizador. Os participantes aparecem com três estados, sempre com ícone e texto: "Entrou", "Aguardando" e "Confirmando" (com a ação "Liberar reserva"). Confirmações em linha recebem o foco ao abrir e devolvem o foco ao botão de origem.
+
 ### Cartão de Revelação
 O momento central do produto, na Minha área. É um botão que gira 180° no eixo Y. A frente é uma tampa de lata em Vermelho Biscoito, com um anel tracejado em Neve, um carimbo com presente e "Toque para revelar seu amigo secreto" em Fraunces. O verso é Biscoito com anel tracejado em Verde Azevinho, "Você tirou" e o nome em Fraunces Vermelho Biscoito entre duas estrelinhas, grande (até 4,5rem) e limitado pela palavra mais longa para nunca quebrar no meio. Com movimento reduzido, a troca é instantânea.
 
