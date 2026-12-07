@@ -38,7 +38,7 @@ export function WishCard({ wish, actions }: WishCardProps) {
       ) : wish.type === "link" ? (
         <div
           aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-biscuit bg-parchment text-holly"
+          className="flex w-8 shrink-0 justify-center pt-0.5 text-holly"
         >
           <LinkIcon />
         </div>
@@ -65,6 +65,7 @@ export function WishCard({ wish, actions }: WishCardProps) {
             className="tin-link-block self-start text-[0.9375rem]"
           >
             Ver produto
+            <span className="sr-only"> (abre em uma nova aba)</span>
           </a>
         )}
         {actions}

@@ -64,12 +64,9 @@ export function RevealCard({ receiverName, children }: RevealCardProps) {
       <button
         type="button"
         onClick={() => setRevealed((current) => !current)}
-        aria-pressed={revealed}
-        aria-label={
-          revealed
-            ? `Você tirou ${receiverName}. Esconder o nome`
-            : "Revelar quem você tirou"
-        }
+        aria-expanded={revealed}
+        aria-controls="reveal-details"
+        aria-label="Mostrar quem você tirou"
         className="group block w-full rounded-card tin-focus perspective-distant"
       >
         <span
@@ -112,7 +109,12 @@ export function RevealCard({ receiverName, children }: RevealCardProps) {
           </span>
         </span>
       </button>
-      {revealed ? children : null}
+      <p className="sr-only" aria-live="polite">
+        {revealed ? `Você tirou ${receiverName}.` : ""}
+      </p>
+      <div id="reveal-details" className="contents">
+        {revealed ? children : null}
+      </div>
     </>
   );
 }
