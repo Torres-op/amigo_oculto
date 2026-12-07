@@ -202,10 +202,19 @@ As curvas são de lata estampada: cantos bem arredondados no cartão principal (
 Cada passo é uma etiqueta de lata: fundo Biscoito, borda de 2 px em Verde Azevinho, prateleira verde e uma leve inclinação alternada (-0,6°, 0,5°, -0,4°). O número é um carimbo: círculo Vermelho Biscoito de 44 px com um anel tracejado em Neve por dentro, numeral em Fraunces e uma pequena contrarrotação.
 
 ### Telas de Tarefa (`/criar`)
-Usam a Toalha Xadrez como moldura, sem neve, e um único cartão de pergaminho (`tin-card`) com até 40rem. Seções separadas por linhas de 2 px em Biscoito, títulos em Fraunces Verde Azevinho, campos com borda de 2 px em Verde Azevinho e fundo Neve, erro com borda Vermelho Biscoito mais ícone e texto. As utilidades `tin-*` do `globals.css` são o vocabulário dessas telas; as utilidades antigas (`card`, `btn-primary`, `field-input`) continuam só nas páginas que ainda não migraram.
+Usam a Toalha Xadrez como moldura, sem neve, e um único cartão de pergaminho (`tin-card`) com até 40rem. Seções separadas por linhas de 2 px em Biscoito, títulos em Fraunces Verde Azevinho, campos com borda de 2 px em Verde Azevinho e fundo Neve, erro com borda Vermelho Biscoito mais ícone e texto. As utilidades `tin-*` do `globals.css` são o vocabulário de todas as telas fora da home, e o `PageShell` já entrega a moldura e o cartão: o conteúdo nunca ganha um segundo cartão por dentro, só seções, divisórias em Biscoito ou um `tin-panel` quando um bloco precisa de moldura própria. O painel do admin usa a largura maior (48rem).
+
+### Cartão de Revelação
+O momento central do produto, na Minha área. É um botão que gira 180° no eixo Y. A frente é uma tampa de lata em Vermelho Biscoito, com um anel tracejado em Neve, um carimbo com presente e "Toque para revelar seu amigo secreto" em Fraunces. O verso é Biscoito com anel tracejado em Verde Azevinho, "Você tirou" e o nome em Fraunces Vermelho Biscoito entre duas estrelinhas. Com movimento reduzido, a troca é instantânea.
+
+### Status de Participante
+No admin, cada pessoa tem um chip de status que nunca depende só da cor: "Entrou" é uma pílula cheia em Verde Azevinho com ícone de check, e "Aguardando" é um contorno tracejado em Verde Azevinho com ícone de relógio. Ações de linha são botões discretos, com "Remover" em Vermelho Biscoito.
 
 ### Selo da Família
-Imagem oval com azevinho, que traz "Amigo Secreto" e "Los Torres Lustosa". Fica centralizada e sobrepõe a borda superior do cartão. O letreiro "ACABA NÃO MUNDÃO!!!" é posicionado sobre a faixa inferior do selo e balança como uma placa pendurada (±1,2°, zoom ±1%, ciclo de 7 s) por três ciclos, depois assenta em repouso. A neve diminui a partir de 17 s e some por completo, sem recomeçar.
+Aparece no topo de todas as telas: grande na home, com o letreiro "ACABA NÃO MUNDÃO!!!" sobre a faixa inferior, e menor (até 20rem) nas demais, mordendo a borda de cima do cartão. Ao descer a página, o selo encolhe e desliza para o canto superior esquerdo, onde fica fixo com 92 px de largura no celular e 120 px a partir de 640 px; o letreiro some durante a transição. Na home, o letreiro balança como uma placa pendurada (±1,2°, zoom ±1%, ciclo de 7 s) por três ciclos e assenta em repouso; a neve diminui a partir de 17 s e some sem recomeçar. Com movimento reduzido, a troca é direta, sem animação intermediária. As páginas não têm rodapé.
+
+### Valor Sugerido
+O campo aceita só números e aplica a máscara de reais enquanto a pessoa digita (os dígitos entram pelos centavos: "15000" vira "R$ 150,00"), com teclado numérico no celular. O código de acesso também aceita só números, no máximo 6, com teclado numérico e preenchimento automático do código recebido.
 
 ### Toalha Xadrez
 Fundo em `repeating-conic-gradient` com Vermelho Biscoito e Verde Pinheiro Fundo, coberto por um grão de ruído em SVG (`feTurbulence`) a 45% em modo overlay e por estrelinhas de quatro pontas em Ouro de Fita e flocos em Neve, todos em SVG inline e posições irregulares.

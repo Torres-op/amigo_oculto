@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T20:42:11+00:00",
+  "generatedAt": "2026-12-07T16:21:06+00:00",
   "title": "Design System: Amigo Secreto Los Torres Lustosa",
   "extensions": {
     "colorMeta": {
@@ -239,6 +239,11 @@
         "name": "snowfall",
         "value": "requestAnimationFrame, eases off after 25s",
         "purpose": "Neve em canvas atrás do conteúdo; desligada com movimento reduzido."
+      },
+      {
+        "name": "seal-retract",
+        "value": "scroll-linked, ease-out cubic over 1.4x seal height",
+        "purpose": "Selo encolhe e vai para o canto ao descer a página; direto com movimento reduzido."
       }
     ],
     "breakpoints": [

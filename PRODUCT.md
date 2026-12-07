@@ -8,7 +8,7 @@ web
 
 ## Users
 
-- **Organizador:** um membro da família que cria o grupo, informa os nomes, a data, o valor sugerido e os pares que não podem se tirar (por exemplo, casais). Recebe o link público e um link secreto de admin.
+- **Organizador:** um membro da família que cria o grupo, informa os nomes, o valor sugerido e os pares que não podem se tirar (por exemplo, casais). Recebe o link público e um link secreto de admin.
 - **Participantes:** parentes, em geral mais jovens e acostumados com apps. Eles recebem o link no grupo da família do WhatsApp e abrem quase sempre pelo celular. A tarefa deles é escolher o próprio nome, confirmar pelo e-mail, ver quem tiraram e montar a própria lista de desejos.
 
 ## Product Purpose
@@ -34,7 +34,7 @@ Organizar o amigo secreto de Natal da família sem cadastro, sem senha e sem esp
 - Gera um link público `/g/[slug]` e um link secreto de admin `/admin/[token]`.
 - Faz a escolha de nome com confirmação forte e reserva temporária, depois o código por e-mail (Resend), a sessão em cookie e a "Minha área".
 - Mantém a lista de desejos com até 5 itens, por link (com prévia de foto, título e preço) ou por texto livre.
-- No admin: edita os dados do grupo, adiciona e remove participantes, libera nomes e refaz o sorteio.
+- No admin: edita o valor sugerido, adiciona e remove participantes, libera nomes e refaz o sorteio.
 
 **Restrições:**
 - A interface é em português do Brasil, e o código em inglês.
