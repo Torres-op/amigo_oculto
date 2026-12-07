@@ -1,5 +1,6 @@
 "use server";
 
+import { FAMILY_GROUP_NAME } from "@/lib/brand";
 import { DrawError } from "@/lib/draw";
 import { createGroupWithDraw } from "@/lib/groups";
 import { adminPath, getAppUrl, publicGroupPath } from "@/lib/url";
@@ -11,8 +12,6 @@ import {
 } from "@/lib/validation";
 
 const CREATE_GROUP_FIELDS: readonly CreateGroupField[] = [
-  "name",
-  "eventDate",
   "budget",
   "participants",
   "exclusions",
@@ -51,8 +50,8 @@ export async function createGroupAction(
   formData: FormData,
 ): Promise<CreateGroupState> {
   const parsed = createGroupSchema.safeParse({
-    name: readText(formData, "name"),
-    eventDate: readText(formData, "eventDate"),
+    name: FAMILY_GROUP_NAME,
+    eventDate: "",
     budget: readText(formData, "budget"),
     participants: readJson(formData, "participants"),
     exclusions: readJson(formData, "exclusions"),

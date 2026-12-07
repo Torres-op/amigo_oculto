@@ -16,6 +16,47 @@ interface AdminParticipantListProps {
   minParticipants: number;
 }
 
+function StatusChip({ claimed }: { claimed: boolean }) {
+  if (claimed) {
+    return (
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-holly bg-holly py-0.5 pr-2.5 pl-1.5 text-[0.9375rem] font-semibold text-snow">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-4 shrink-0"
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+        Entrou
+      </span>
+    );
+  }
+
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-2 border-dashed border-holly py-0.5 pr-2.5 pl-1.5 text-[0.9375rem] font-semibold text-holly-deep">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="size-4 shrink-0"
+      >
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
+      </svg>
+      Aguardando
+    </span>
+  );
+}
+
 type PendingConfirmation = {
   participantId: string;
   kind: "release" | "remove";
@@ -56,53 +97,82 @@ export function AdminParticipantList({
   }
 
   return (
-    <section className="card flex flex-col gap-4" aria-labelledby="participants-title">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="participants-title" className="text-lg font-semibold text-pine">
+    <section
+      className="flex flex-col gap-5 border-t-2 border-biscuit pt-8"
+      aria-labelledby="participants-title"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2
+          id="participants-title"
+          className="text-2xl font-semibold text-balance text-holly"
+        >
           Participantes
         </h2>
-        <span className="text-sm text-foreground/70">
+        <span className="text-[0.9375rem] font-semibold text-holly-deep tabular-nums">
           {joined} de {participants.length} entraram
         </span>
       </div>
 
       <FormMessage state={result} />
 
-      <ul className="flex flex-col divide-y divide-foreground/10 rounded-xl border border-foreground/10">
+      <ul className="tin-list">
         {participants.map((participant) => {
           const isConfirming = confirmation?.participantId === participant.id;
 
           return (
-            <li key={participant.id} className="flex flex-col gap-3 px-4 py-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-semibold break-words">{participant.name}</p>
+            <li key={participant.id} className="flex flex-col gap-3 px-4 py-3.5">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                    <p className="font-semibold break-words text-ink">
+                      {participant.name}
+                    </p>
+                    <StatusChip claimed={participant.claimed} />
+                  </div>
                   {participant.maskedEmail && (
-                    <p className="text-sm text-foreground/70">
+                    <p className="text-[0.9375rem] break-all text-holly-deep">
                       {participant.maskedEmail}
                     </p>
                   )}
                 </div>
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${participant.claimed ? "bg-pine/10 text-pine" : "bg-gold-soft text-foreground/70"}`}
-                >
-                  {participant.claimed ? "Entrou" : "Aguardando"}
-                </span>
+
+                {!isConfirming && (participant.claimed || canRemove) && (
+                  <div className="-ml-3 flex shrink-0 flex-wrap gap-1 sm:-mr-2 sm:ml-0">
+                    {participant.claimed && (
+                      <button
+                        type="button"
+                        onClick={() => confirm(participant.id, "release")}
+                        className="tin-btn-quiet text-holly-deep"
+                      >
+                        Liberar
+                      </button>
+                    )}
+                    {canRemove && (
+                      <button
+                        type="button"
+                        onClick={() => confirm(participant.id, "remove")}
+                        className="tin-btn-quiet text-berry"
+                      >
+                        Remover
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {isConfirming ? (
-                <div className="flex flex-col gap-2 rounded-lg bg-wine/5 p-3">
-                  <p className="text-sm">
+              {isConfirming && (
+                <div className="flex flex-col gap-3 rounded-xl border-2 border-berry bg-parchment p-3.5">
+                  <p className="text-[0.9375rem] leading-normal text-pretty text-ink">
                     {confirmation.kind === "release"
                       ? `Liberar ${participant.name}? O nome volta para a lista, o e-mail, a sessão e a lista de desejos são apagados. O sorteio não muda.`
                       : `Remover ${participant.name} do grupo? Quem tirou essa pessoa vai receber outro amigo secreto e será avisado por e-mail.`}
                   </p>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={execute}
                       disabled={isPending}
-                      className="inline-flex items-center gap-2 rounded-lg bg-wine px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                      className="tin-btn min-h-11 bg-berry px-4 text-[0.9375rem] text-snow shadow-step-berry hover:bg-berry-deep active:shadow-none disabled:translate-y-1 disabled:bg-berry-deep disabled:shadow-none"
                     >
                       {isPending ? (
                         <>
@@ -119,32 +189,11 @@ export function AdminParticipantList({
                       type="button"
                       onClick={() => setConfirmation(null)}
                       disabled={isPending}
-                      className="rounded-lg px-3 py-2 text-sm font-semibold text-foreground/70 hover:bg-foreground/5"
+                      className="tin-btn-quiet text-holly-deep disabled:cursor-not-allowed"
                     >
                       Cancelar
                     </button>
                   </div>
-                </div>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {participant.claimed && (
-                    <button
-                      type="button"
-                      onClick={() => confirm(participant.id, "release")}
-                      className="rounded-lg px-3 py-2 text-sm font-semibold text-wine hover:bg-wine/5"
-                    >
-                      Liberar
-                    </button>
-                  )}
-                  {canRemove && (
-                    <button
-                      type="button"
-                      onClick={() => confirm(participant.id, "remove")}
-                      className="rounded-lg px-3 py-2 text-sm font-semibold text-wine hover:bg-wine/5"
-                    >
-                      Remover
-                    </button>
-                  )}
                 </div>
               )}
             </li>
@@ -153,7 +202,7 @@ export function AdminParticipantList({
       </ul>
 
       {!canRemove && (
-        <p className="text-sm text-foreground/70">
+        <p className="text-[0.9375rem] leading-normal text-pretty text-holly-deep">
           O sorteio precisa de pelo menos {minParticipants} participantes, por
           isso não é possível remover ninguém agora.
         </p>

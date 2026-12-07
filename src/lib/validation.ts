@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BUDGET_PATTERN } from "@/lib/budget";
 
 export const MIN_GROUP_PARTICIPANTS = 3;
 export const MAX_GROUP_PARTICIPANTS = 100;
@@ -69,6 +70,10 @@ const budgetSchema = z
   .max(
     MAX_BUDGET_LENGTH,
     `O valor sugerido pode ter no máximo ${MAX_BUDGET_LENGTH} caracteres.`,
+  )
+  .refine(
+    (value) => value === "" || BUDGET_PATTERN.test(value),
+    "Use apenas números no valor sugerido.",
   )
   .transform((value) => value || null);
 

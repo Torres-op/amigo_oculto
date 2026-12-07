@@ -1,7 +1,6 @@
 interface FieldErrorProps {
   id: string;
   message?: string;
-  variant?: "default" | "tin";
 }
 
 export function ErrorIcon({ className = "size-5" }: { className?: string }) {
@@ -22,31 +21,19 @@ export function ErrorIcon({ className = "size-5" }: { className?: string }) {
   );
 }
 
-export function FieldError({
-  id,
-  message,
-  variant = "default",
-}: FieldErrorProps) {
+export function FieldError({ id, message }: FieldErrorProps) {
   if (!message) {
     return null;
   }
 
-  if (variant === "tin") {
-    return (
-      <p
-        id={id}
-        role="alert"
-        className="mt-2 flex items-start gap-1.5 text-[0.9375rem] font-semibold text-berry"
-      >
-        <ErrorIcon className="mt-0.5 size-[1.125rem]" />
-        <span>{message}</span>
-      </p>
-    );
-  }
-
   return (
-    <p id={id} role="alert" className="mt-2 text-sm font-medium text-wine">
-      {message}
+    <p
+      id={id}
+      role="alert"
+      className="mt-2 flex items-start gap-1.5 text-[0.9375rem] font-semibold text-berry"
+    >
+      <ErrorIcon className="mt-0.5 size-[1.125rem]" />
+      <span>{message}</span>
     </p>
   );
 }

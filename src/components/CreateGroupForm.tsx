@@ -9,9 +9,8 @@ import {
 import { createGroupAction, type CreateGroupState } from "@/app/criar/actions";
 import { ErrorIcon, FieldError } from "@/components/FieldError";
 import { GroupCreatedSuccess } from "@/components/GroupCreatedSuccess";
+import { formatBudgetInput } from "@/lib/budget";
 import {
-  MAX_BUDGET_LENGTH,
-  MAX_GROUP_NAME_LENGTH,
   MAX_GROUP_PARTICIPANTS,
   MAX_PARTICIPANT_NAME_LENGTH,
   MIN_GROUP_PARTICIPANTS,
@@ -37,8 +36,6 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
     createGroupAction,
     initialState,
   );
-  const [name, setName] = useState("");
-  const [eventDate, setEventDate] = useState("");
   const [budget, setBudget] = useState("");
   const [participants, setParticipants] = useState<string[]>([]);
   const [newParticipant, setNewParticipant] = useState("");
@@ -212,83 +209,30 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
             id="event-title"
             className="text-2xl font-semibold text-balance text-holly"
           >
-            Sobre o evento
+            Valor do presente
           </h2>
 
-          <div>
-            <label htmlFor="name" className="tin-field-label">
-              Nome do evento
+          <div className="sm:max-w-xs">
+            <label htmlFor="budget" className="tin-field-label">
+              Valor sugerido{" "}
+              <span className="font-normal text-holly-deep">(opcional)</span>
             </label>
             <input
-              id="name"
-              name="name"
+              id="budget"
+              name="budget"
               type="text"
-              required
-              maxLength={MAX_GROUP_NAME_LENGTH}
-              placeholder="Ex.: Natal da Família Silva 2026"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              aria-invalid={fieldErrors.name ? true : undefined}
-              aria-describedby={fieldErrors.name ? "name-error" : undefined}
-              className="tin-field-input mt-2"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="R$ 100,00"
+              value={budget}
+              onChange={(event) =>
+                setBudget(formatBudgetInput(event.target.value))
+              }
+              aria-invalid={fieldErrors.budget ? true : undefined}
+              aria-describedby={fieldErrors.budget ? "budget-error" : undefined}
+              className="tin-field-input mt-2 tabular-nums"
             />
-            <FieldError
-              id="name-error"
-              message={fieldErrors.name}
-              variant="tin"
-            />
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="eventDate" className="tin-field-label">
-                Data{" "}
-                <span className="font-normal text-holly-deep">(opcional)</span>
-              </label>
-              <input
-                id="eventDate"
-                name="eventDate"
-                type="date"
-                value={eventDate}
-                onChange={(event) => setEventDate(event.target.value)}
-                aria-invalid={fieldErrors.eventDate ? true : undefined}
-                aria-describedby={
-                  fieldErrors.eventDate ? "eventDate-error" : undefined
-                }
-                className="tin-field-input mt-2"
-              />
-              <FieldError
-                id="eventDate-error"
-                message={fieldErrors.eventDate}
-                variant="tin"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="budget" className="tin-field-label">
-                Valor sugerido{" "}
-                <span className="font-normal text-holly-deep">(opcional)</span>
-              </label>
-              <input
-                id="budget"
-                name="budget"
-                type="text"
-                maxLength={MAX_BUDGET_LENGTH}
-                placeholder="Ex.: R$ 100"
-                value={budget}
-                onChange={(event) => setBudget(event.target.value)}
-                aria-invalid={fieldErrors.budget ? true : undefined}
-                aria-describedby={
-                  fieldErrors.budget ? "budget-error" : undefined
-                }
-                className="tin-field-input mt-2"
-              />
-              <FieldError
-                id="budget-error"
-                message={fieldErrors.budget}
-                variant="tin"
-              />
-            </div>
+            <FieldError id="budget-error" message={fieldErrors.budget} />
           </div>
         </section>
 
@@ -380,7 +324,6 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
           <FieldError
             id="participants-error"
             message={participantsError}
-            variant="tin"
           />
 
           {participants.length > 0 ? (
@@ -503,7 +446,6 @@ export function CreateGroupForm({ header }: CreateGroupFormProps) {
           <FieldError
             id="exclusions-error"
             message={exclusionsError}
-            variant="tin"
           />
 
           {exclusions.length > 0 && (

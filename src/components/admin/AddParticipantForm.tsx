@@ -28,21 +28,24 @@ export function AddParticipantForm({
   return (
     <form
       action={formAction}
-      className="card flex flex-col gap-4"
+      className="flex flex-col gap-5 border-t-2 border-biscuit pt-8"
       aria-labelledby="add-participant-title"
     >
       <div>
-        <h2 id="add-participant-title" className="text-lg font-semibold text-pine">
+        <h2
+          id="add-participant-title"
+          className="text-2xl font-semibold text-balance text-holly"
+        >
           Adicionar participante
         </h2>
-        <p className="mt-1 text-sm text-foreground/70">
+        <p className="mt-2 text-[0.9375rem] leading-normal text-pretty text-holly-deep">
           A pessoa entra no sorteio sem refazer tudo: só uma pessoa muda de
           amigo secreto e será avisada por e-mail se já tiver entrado.
         </p>
       </div>
 
       <div>
-        <label htmlFor="new-participant-name" className="field-label">
+        <label htmlFor="new-participant-name" className="tin-field-label">
           Nome
         </label>
         <input
@@ -52,20 +55,20 @@ export function AddParticipantForm({
           required
           maxLength={MAX_PARTICIPANT_NAME_LENGTH}
           placeholder="Ex.: Primo João"
-          className="field-input mt-2"
+          className="tin-field-input mt-2"
         />
       </div>
 
       <div>
-        <label htmlFor="new-participant-exclusion" className="field-label">
+        <label htmlFor="new-participant-exclusion" className="tin-field-label">
           Não pode tirar nem ser tirado por{" "}
-          <span className="font-normal text-foreground/70">(opcional)</span>
+          <span className="font-normal text-holly-deep">(opcional)</span>
         </label>
         <select
           id="new-participant-exclusion"
           name="exclusionWith"
           defaultValue=""
-          className="field-input mt-2"
+          className="tin-field-input mt-2"
         >
           <option value="">Ninguém</option>
           {participants.map((participant) => (
@@ -78,7 +81,12 @@ export function AddParticipantForm({
 
       <FormMessage state={state} />
 
-      <SubmitButton pendingLabel="Adicionando...">Adicionar ao sorteio</SubmitButton>
+      <SubmitButton
+        pendingLabel="Adicionando..."
+        className="tin-btn-primary w-full sm:w-auto sm:self-start"
+      >
+        Adicionar ao sorteio
+      </SubmitButton>
     </form>
   );
 }

@@ -14,7 +14,6 @@ import { AdminParticipantList } from "@/components/admin/AdminParticipantList";
 import { RedrawPanel } from "@/components/admin/RedrawPanel";
 import { findGroupByAdminToken, listAdminParticipants } from "@/lib/admin";
 import { MIN_PARTICIPANTS } from "@/lib/draw";
-import { toDateInputValue } from "@/lib/format";
 import { getAppUrl, publicGroupPath } from "@/lib/url";
 
 export const metadata: Metadata = {
@@ -24,6 +23,24 @@ export const metadata: Metadata = {
 };
 
 type AdminPageProps = PageProps<"/admin/[token]">;
+
+function LockIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="mt-0.5 size-5 shrink-0 text-berry"
+    >
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
 
 async function AdminContent({ params }: Pick<AdminPageProps, "params">) {
   const { token } = await params;
@@ -44,24 +61,33 @@ async function AdminContent({ params }: Pick<AdminPageProps, "params">) {
 
   return (
     <>
-      <header className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-gold-dark">
-          Painel do admin
-        </p>
-        <h1 className="mt-2 text-3xl font-bold text-wine">{group.name}</h1>
-        <p className="mt-3 text-sm text-foreground/70">
-          Este link é só seu. Não compartilhe com os participantes. Aqui você
-          gerencia o grupo, mas os pares sorteados continuam em segredo.
-        </p>
+      <header className="flex flex-col gap-5">
+        <h1 className="text-3xl font-semibold text-balance break-words text-holly sm:text-4xl">
+          Painel do organizador
+        </h1>
+        <div className="flex items-start gap-3 rounded-2xl bg-biscuit px-4 py-3.5">
+          <LockIcon />
+          <p className="text-[0.9375rem] leading-normal text-pretty text-ink">
+            <strong className="font-semibold text-berry">
+              Este link é só seu.
+            </strong>{" "}
+            Não compartilhe com os participantes. Aqui você
+            gerencia o grupo, mas os pares sorteados continuam em segredo.
+          </p>
+        </div>
       </header>
 
-      <section className="card flex flex-col gap-4" aria-labelledby="public-link-title">
-        <h2 id="public-link-title" className="text-lg font-semibold text-pine">
+      <section
+        className="flex flex-col gap-4 border-t-2 border-biscuit pt-8"
+        aria-labelledby="public-link-title"
+      >
+        <h2
+          id="public-link-title"
+          className="text-2xl font-semibold text-balance text-holly"
+        >
           Link para a família
         </h2>
-        <p className="break-all rounded-xl bg-background px-4 py-3 font-mono text-sm">
-          {publicUrl}
-        </p>
+        <p className="tin-url">{publicUrl}</p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <CopyButton value={publicUrl} label="Copiar link" />
           <WhatsAppShareLink message={shareMessage} />
@@ -80,11 +106,9 @@ async function AdminContent({ params }: Pick<AdminPageProps, "params">) {
       />
 
       <AdminGroupForm
-        key={`${group.name}|${toDateInputValue(group.eventDate)}|${group.budget ?? ""}`}
+        key={group.budget ?? ""}
         token={token}
-        name={group.name}
-        eventDate={toDateInputValue(group.eventDate)}
-        budget={group.budget ?? ""}
+        budget={group.budget}
       />
 
       <RedrawPanel token={token} />
@@ -94,7 +118,7 @@ async function AdminContent({ params }: Pick<AdminPageProps, "params">) {
 
 export default function AdminPage({ params }: AdminPageProps) {
   return (
-    <PageShell>
+    <PageShell size="lg">
       <Suspense fallback={<LoadingCard />}>
         <AdminContent params={params} />
       </Suspense>

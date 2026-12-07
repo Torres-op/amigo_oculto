@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { accessCodeEmail, escapeHtml } from "@/lib/email-templates";
-import { compareNames, formatEventDate, maskEmail } from "@/lib/format";
+import { compareNames, maskEmail } from "@/lib/format";
 import { emailSchema, otpCodeSchema } from "@/lib/validation";
-
-describe("formatEventDate", () => {
-  it("formats dates in Brazilian Portuguese without timezone shifts", () => {
-    expect(formatEventDate(new Date("2026-12-24T12:00:00.000Z"))).toBe(
-      "24 de dezembro de 2026",
-    );
-  });
-});
 
 describe("maskEmail", () => {
   it("keeps only the first two letters and the domain", () => {

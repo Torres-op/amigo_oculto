@@ -88,8 +88,8 @@ export async function updateGroupDetailsAction(
 ): Promise<AdminFormState> {
   return withAdminGroup(token, "update group details", async (group) => {
     const parsed = groupDetailsSchema.safeParse({
-      name: readText(formData, "name"),
-      eventDate: readText(formData, "eventDate"),
+      name: group.name,
+      eventDate: "",
       budget: readText(formData, "budget"),
     });
 
@@ -99,7 +99,7 @@ export async function updateGroupDetailsAction(
 
     await updateGroupDetails(group.id, parsed.data);
 
-    return { status: "success", message: "Dados do evento atualizados." };
+    return { status: "success", message: "Valor sugerido atualizado." };
   });
 }
 
