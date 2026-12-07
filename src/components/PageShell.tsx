@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { FamilySeal } from "@/components/FamilySeal";
-import SeesawText from "@/components/SeesawText";
 import { SubtituloMundao } from "@/components/SubtituloMundao";
 import { TabletopBackground } from "@/components/TabletopBackground";
 
@@ -23,11 +22,7 @@ export function PageShell({ children, size = "md" }: PageShellProps) {
       >
         <FamilySeal
           decorative
-          overlay={
-            <SeesawText className="w-full" angle={1.2} zoom={0.01} duration={7}>
-              <SubtituloMundao />
-            </SeesawText>
-          }
+          overlay={<SubtituloMundao />}
         />
         <div className="relative -mt-[calc(min(64%,20rem)*0.08)] tin-card">
           <div className="flex flex-col gap-8 pt-6 sm:pt-4">{children}</div>

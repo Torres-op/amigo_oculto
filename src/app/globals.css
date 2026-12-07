@@ -89,11 +89,11 @@ h2 {
 }
 
 @utility tin-panel {
-  @apply rounded-2xl border-2 border-holly bg-snow p-4 shadow-step sm:p-5;
+  @apply rounded-2xl border-2 border-holly bg-snow p-4 sm:p-5;
 }
 
 @utility tin-panel-alert {
-  @apply rounded-2xl border-2 border-berry bg-snow p-4 shadow-step-berry sm:p-5;
+  @apply rounded-2xl border-2 border-berry bg-snow p-4 sm:p-5;
 }
 
 @utility tin-btn {
