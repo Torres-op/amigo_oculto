@@ -175,6 +175,8 @@ A profundidade é de impressão: sólida, chapada e deslocada para baixo. Não h
 - **Cartão** (`box-shadow: 0 10px 0 0 rgb(20 66 43 / 0.45)`): uma sombra chapada verde translúcida que descola o pergaminho do xadrez. O selo usa um `drop-shadow` curto em Sombra de Tinta (`0 4px 0 rgb(94 15 20 / 0.3)`), que acompanha o contorno do PNG sem manchar o creme.
 
 ### Named Rules
+**The Clickable Shelf Rule.** A prateleira (borda inferior sólida) é exclusiva do que é clicável: botões, etiquetas de nome e o cartão de revelação. Painéis e cartões de conteúdo (`tin-panel`, `tin-panel-alert`, `tin-list`) têm só a borda de 2 px, sem prateleira.
+
 **The No Blur Rule.** Toda sombra tem desfoque zero. Se ela precisa de blur para parecer boa, o elemento está errado.
 
 ## Shapes
@@ -207,7 +209,7 @@ Cada passo é uma etiqueta de lata: fundo Biscoito, borda de 2 px em Verde Azevi
 Usam a Toalha Xadrez como moldura, sem neve, e um único cartão de pergaminho (`tin-card`) com até 40rem. Seções separadas por linhas de 2 px em Biscoito, títulos em Fraunces Verde Azevinho, campos com borda de 2 px em Verde Azevinho e fundo Neve, erro com borda Vermelho Biscoito mais ícone e texto. As utilidades `tin-*` do `globals.css` são o vocabulário de todas as telas fora da home, e o `PageShell` já entrega a moldura e o cartão: o conteúdo nunca ganha um segundo cartão por dentro, só seções, divisórias em Biscoito ou um `tin-panel` quando um bloco precisa de moldura própria. O painel do admin usa a largura maior (48rem).
 
 ### Escolha de Nome
-Na página do grupo, cada nome disponível é uma etiqueta da lata: fundo Biscoito, borda de 2 px em Verde Azevinho, prateleira verde, texto Verde Pinheiro Fundo, 56 px de altura e leve inclinação alternada. Duas colunas no celular e três no desktop quando há mais de 6 nomes; acima de 12 nomes aparece o campo "Procurar meu nome". Quem já tem sessão vê "Olá, Fulano!" com o botão para a Minha área e a opção discreta "Trocar de pessoa", sem a lista de nomes. A confirmação e o código mostram uma linha de passo ("Passo 2 de 3", "Passo 3 de 3").
+Na página do grupo, cada nome disponível é uma etiqueta da lata: fundo Biscoito, borda de 2 px em Verde Azevinho, prateleira verde, texto Verde Pinheiro Fundo, 56 px de altura e leve inclinação alternada. Duas colunas no celular e três no desktop quando há mais de 6 nomes; acima de 12 nomes aparece o campo "Procurar meu nome". Nomes já escolhidos aparecem como etiquetas apagadas, sem inclinação e sem prateleira, com "já entrou" (ou "confirmando"), levando a "Entrar de novo"; nunca revelam pares. Quem já tem sessão vai direto para a Minha área. A confirmação e o código mostram uma linha de passo ("Passo 2 de 3", "Passo 3 de 3").
 
 ### Campo de Link
 Links que a pessoa precisa copiar (link da família, link do organizador) aparecem num campo somente leitura com o estilo `tin-field-input`, que seleciona tudo ao receber foco e corta o excesso com reticências.
@@ -222,10 +224,10 @@ Todo estado vazio usa a mesma caixa (`tin-empty`): borda tracejada de 2 px em Ou
 Links soltos (fora de uma frase), como "Voltar ao início", "Já escolhi meu nome" e "Usar outro e-mail", usam `tin-link-block`, com 44 px de área de toque. Botões discretos (`tin-btn-quiet`) têm sublinhado sempre visível, para não parecerem texto comum no celular.
 
 ### Passos do Participante
-Uma linha de três pontos com "Passo 1 de 3", "Passo 2 de 3" e "Passo 3 de 3" fica logo abaixo do título na escolha de nome, na confirmação e no código. Quem já tem sessão vai direto para a Minha área; quem tem uma confirmação pendente vê "Você estava confirmando Fulano" no topo da página do grupo.
+Uma linha de três pontos com "Passo 1 de 3", "Passo 2 de 3" e "Passo 3 de 3" fica logo abaixo do título na escolha de nome, na confirmação e no código. Quem já tem sessão vai direto para a Minha área; quem tem uma confirmação pendente vê a página do grupo abrir com "Continue de onde parou" (com "Passo 3 de 3", "Você estava confirmando Fulano", "Digitar o código" e "Não sou Fulano"), e a lista desce para "Não é Fulano? Escolha seu nome". Na lista, nomes com reserva ativa aparecem com borda tracejada fina, ícone de relógio e "confirmando", sem clique.
 
 ### Painel do Organizador
-Depois de criar o grupo, a organizadora vai para o próprio painel com o aviso "Tudo pronto!" no topo, e o endereço da página é o link de organizador. Os participantes aparecem com três estados, sempre com ícone e texto: "Entrou", "Aguardando" e "Confirmando" (com a ação "Liberar reserva"). Confirmações em linha recebem o foco ao abrir e devolvem o foco ao botão de origem.
+Depois de criar o grupo, a organizadora vai para o próprio painel com o aviso "Tudo pronto!" no topo, em três passos numerados ("1. Guarde seu link de organizador", "2. Chame a família", "3. Escolha o seu nome"), e o endereço da página é o link de organizador. Se ela informar um e-mail no `/criar` (opcional e não guardado), o link também chega por e-mail. Só o convite da família fica em verde cheio; "Mandar para mim" é contornado em Vermelho Biscoito. No painel, os pares proibidos podem ser acrescentados (sem revelar se o sorteio mudou) e nomes de quem ainda não entrou podem ser corrigidos. Antes de "Criar e sortear", uma linha resume participantes, pares e valor. Os participantes aparecem com três estados, sempre com ícone e texto: "Entrou", "Aguardando" e "Confirmando" (com a ação "Liberar reserva"). Confirmações em linha recebem o foco ao abrir e devolvem o foco ao botão de origem.
 
 ### Cartão de Revelação
 O momento central do produto, na Minha área. É um botão que gira 180° no eixo Y. A frente é uma tampa de lata em Vermelho Biscoito, com um anel tracejado em Neve, um carimbo com presente e "Toque para revelar seu amigo secreto" em Fraunces. O verso é Biscoito com anel tracejado em Verde Azevinho, "Você tirou" e o nome em Fraunces Vermelho Biscoito entre duas estrelinhas, grande (até 4,5rem) e limitado pela palavra mais longa para nunca quebrar no meio. Com movimento reduzido, a troca é instantânea.
@@ -234,7 +236,7 @@ O momento central do produto, na Minha área. É um botão que gira 180° no eix
 No admin, cada pessoa tem um chip de status que nunca depende só da cor: "Entrou" é uma pílula cheia em Verde Azevinho com ícone de check, e "Aguardando" é um contorno tracejado em Verde Azevinho com ícone de relógio. Ações de linha são botões discretos, com "Remover" em Vermelho Biscoito.
 
 ### Selo da Família
-Aparece no topo de todas as telas: grande na home, com o letreiro "ACABA NÃO MUNDÃO!!!" sobre a faixa inferior, e menor (até 20rem) nas demais, mordendo a borda de cima do cartão. O selo é estático: fica centralizado no topo e rola junto com a página, sem nenhuma interação. Na home, o letreiro balança como uma placa pendurada (±1,2°, zoom ±1%, ciclo de 7 s) por três ciclos e assenta em repouso; a neve diminui a partir de 17 s e some sem recomeçar. Com movimento reduzido, o letreiro fica parado e a neve não aparece. As páginas não têm rodapé.
+Aparece no topo de todas as telas: grande na home, com o letreiro "ACABA NÃO MUNDÃO!!!" sobre a faixa inferior, e menor (até 20rem) nas demais, mordendo a borda de cima do cartão. O selo é estático: fica centralizado no topo e rola junto com a página, sem nenhuma interação. Só na home o letreiro balança como uma placa pendurada (±1,2°, zoom ±1%, ciclo de 7 s) por três ciclos e assenta em repouso; a neve diminui a partir de 17 s e some sem recomeçar. Com movimento reduzido, o letreiro fica parado e a neve não aparece. As páginas não têm rodapé.
 
 ### Valor Sugerido
 O campo aceita só números e aplica a máscara de reais enquanto a pessoa digita (os dígitos entram pelos centavos: "15000" vira "R$ 150,00"), com teclado numérico no celular. O código de acesso também aceita só números, no máximo 6, com teclado numérico e preenchimento automático do código recebido.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T20:59:25+00:00",
+  "generatedAt": "2026-12-07T22:18:57+00:00",
   "title": "Design System: Amigo Secreto Los Torres Lustosa",
   "extensions": {
     "colorMeta": {
@@ -232,7 +232,7 @@
       },
       {
         "name": "seesaw",
-        "value": "7s ease-in-out, 3 cycles then settle",
+        "value": "7s ease-in-out, 3 cycles then settle (home only)",
         "purpose": "Gangorra do letreiro; parada com movimento reduzido."
       },
       {
@@ -342,6 +342,11 @@
         "name": "The Outline Needs Paint Order Rule",
         "body": "Todo texto com contorno usa `paint-order: stroke fill`, para o contorno crescer para fora e não comer a letra.",
         "section": "typography"
+      },
+      {
+        "name": "The Clickable Shelf Rule",
+        "body": "A prateleira (borda inferior sólida) é exclusiva do que é clicável: botões, etiquetas de nome e o cartão de revelação. Painéis e cartões de conteúdo (`tin-panel`, `tin-panel-alert`, `tin-list`) têm só a borda de 2 px, sem prateleira.",
+        "section": "elevation"
       },
       {
         "name": "The No Blur Rule",
