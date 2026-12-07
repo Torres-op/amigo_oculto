@@ -2,18 +2,25 @@
 
 import { refresh } from "next/cache";
 import {
+  addExclusionPair,
   addParticipantToDraw,
   findGroupByAdminToken,
   redrawGroup,
   releaseParticipant,
   releaseParticipantReservation,
   removeParticipantFromDraw,
+  renameParticipant,
   updateGroupDetails,
   type AdminGroup,
   type DrawNotificationContext,
 } from "@/lib/admin";
 import { getAppUrl, publicGroupPath } from "@/lib/url";
-import { addParticipantSchema, groupDetailsSchema } from "@/lib/validation";
+import {
+  addParticipantSchema,
+  exclusionPairSchema,
+  groupDetailsSchema,
+  renameParticipantSchema,
+} from "@/lib/validation";
 
 export type AdminFormState =
   | { status: "idle" }
@@ -225,5 +232,85 @@ export async function redrawAction(token: string): Promise<AdminFormState> {
       status: "success",
       message: `Sorteio refeito.${notifiedMessage(result.notified)}`,
     };
+  });
+}
+
+export async function addExclusionAction(
+  token: string,
+  _previousState: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  return withAdminGroup(token, "add exclusion", async (group) => {
+    const parsed = exclusionPairSchema.safeParse({
+      first: readText(formData, "first"),
+      second: readText(formData, "second"),
+    });
+
+    if (!parsed.success) {
+      return error(parsed.error.issues[0].message);
+    }
+
+    const result = await addExclusionPair(
+      group,
+      parsed.data,
+      await notificationContext(group),
+    );
+
+    switch (result.status) {
+      case "added":
+        return {
+          status: "success",
+          message:
+            "Par adicionado. Se o sorteio juntava os dois, quem foi afetado já recebeu outro amigo secreto e foi avisado por e-mail.",
+        };
+      case "invalid_participant":
+        return error("Escolha duas pessoas diferentes que estão no grupo.");
+      case "duplicate":
+        return error("Esse par já está na lista.");
+      case "impossible":
+        return error(
+          "Com esse par não dá para sortear: alguém ficaria sem amigo secreto possível. Nada foi alterado.",
+        );
+      case "conflict":
+        return error(CONFLICT_MESSAGE);
+    }
+  });
+}
+
+export async function renameParticipantAction(
+  token: string,
+  participantId: string,
+  name: string,
+): Promise<AdminFormState> {
+  return withAdminGroup(token, "rename participant", async (group) => {
+    const parsed = renameParticipantSchema.safeParse({ name });
+
+    if (!parsed.success) {
+      return error(parsed.error.issues[0].message);
+    }
+
+    const result = await renameParticipant(
+      group.id,
+      participantId,
+      parsed.data.name,
+    );
+
+    switch (result.status) {
+      case "renamed":
+        return {
+          status: "success",
+          message: `Nome corrigido para ${parsed.data.name}. O sorteio não muda.`,
+        };
+      case "not_found":
+        return error("Essa pessoa não está mais no grupo. Atualize a página.");
+      case "not_editable":
+        return error(
+          "Essa pessoa já escolheu o nome ou está confirmando agora, por isso o nome não pode ser corrigido.",
+        );
+      case "duplicate_name":
+        return error(
+          "Já existe alguém com esse nome. Use um sobrenome ou apelido para diferenciar.",
+        );
+    }
   });
 }

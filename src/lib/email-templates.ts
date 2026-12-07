@@ -115,6 +115,47 @@ export function firstWishEmail({
   };
 }
 
+interface OrganizerLinkEmailInput {
+  to: string;
+  groupName: string;
+  adminUrl: string;
+  publicUrl: string;
+}
+
+export function organizerLinkEmail({
+  to,
+  groupName,
+  adminUrl,
+  publicUrl,
+}: OrganizerLinkEmailInput): EmailMessage {
+  const content = `
+    <p style="margin:0 0 16px;">O amigo secreto foi criado e o sorteio já foi feito.</p>
+    <p style="margin:0 0 24px;">Este é o seu <strong>link de organizador</strong>. É por ele que você volta ao painel para adicionar ou remover pessoas e acompanhar quem já entrou.</p>
+    <p style="margin:0 0 16px;text-align:center;">
+      <a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#7f1d1d;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:12px;">Abrir meu painel</a>
+    </p>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b625c;word-break:break-all;">${escapeHtml(adminUrl)}</p>
+    <p style="margin:0 0 8px;">Para a família, mande este outro link:</p>
+    <p style="margin:0 0 24px;"><a href="${escapeHtml(publicUrl)}" style="color:#1f5132;font-weight:bold;word-break:break-all;">${escapeHtml(publicUrl)}</a></p>
+    <p style="margin:0;font-size:14px;color:#6b625c;">Não compartilhe o link de organizador. Mesmo com ele, ninguém vê quem tirou quem.</p>
+  `;
+
+  return {
+    to,
+    subject: `Seu link de organizador do amigo secreto ${groupName}`,
+    html: renderLayout(groupName, content),
+    text: [
+      "O amigo secreto foi criado e o sorteio já foi feito.",
+      "",
+      `Seu link de organizador (não compartilhe): ${adminUrl}`,
+      "",
+      `Link para a família: ${publicUrl}`,
+      "",
+      "Mesmo com o link de organizador, ninguém vê quem tirou quem.",
+    ].join("\n"),
+  };
+}
+
 interface DrawChangedEmailInput {
   to: string;
   groupName: string;

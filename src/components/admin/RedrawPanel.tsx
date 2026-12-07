@@ -114,7 +114,8 @@ export function RedrawPanel({ token }: RedrawPanelProps) {
         </h2>
         <p className="mt-2 text-[0.9375rem] leading-normal text-pretty text-ink">
           Sorteia tudo de novo, respeitando os pares proibidos. Use só se for
-          realmente necessário.
+          realmente necessário. Por exemplo, se alguém viu o amigo secreto de
+          outra pessoa.
         </p>
       </div>
 

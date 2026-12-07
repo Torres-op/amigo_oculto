@@ -9,6 +9,7 @@ import {
   WhatsAppShareLink,
   groupInviteMessage,
 } from "@/components/WhatsAppShareLink";
+import { AddExclusionForm } from "@/components/admin/AddExclusionForm";
 import { AddParticipantForm } from "@/components/admin/AddParticipantForm";
 import { AdminGroupForm } from "@/components/admin/AdminGroupForm";
 import { AdminParticipantList } from "@/components/admin/AdminParticipantList";
@@ -51,7 +52,30 @@ function LockIcon() {
   );
 }
 
-function ExclusionPairs({ pairs }: { pairs: AdminExclusionPair[] }) {
+function ArrowIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4 shrink-0"
+    >
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}
+
+interface ExclusionPairsProps {
+  token: string;
+  pairs: AdminExclusionPair[];
+  participants: { id: string; name: string }[];
+}
+
+function ExclusionPairs({ token, pairs, participants }: ExclusionPairsProps) {
   return (
     <section
       className="flex flex-col gap-5 border-t-2 border-biscuit pt-8"
@@ -65,8 +89,8 @@ function ExclusionPairs({ pairs }: { pairs: AdminExclusionPair[] }) {
           Quem não pode se tirar
         </h2>
         <p className="mt-2 text-[0.9375rem] leading-normal text-pretty text-holly-deep">
-          A regra vale nos dois sentidos. Os pares são definidos na criação do
-          grupo. Ao refazer o sorteio, eles continuam valendo.
+          A regra vale nos dois sentidos e continua valendo se você refizer o
+          sorteio. Depois de adicionado, um par não pode ser removido.
         </p>
       </div>
 
@@ -84,6 +108,8 @@ function ExclusionPairs({ pairs }: { pairs: AdminExclusionPair[] }) {
           Nenhum par cadastrado. Qualquer pessoa pode tirar qualquer outra.
         </p>
       )}
+
+      <AddExclusionForm token={token} participants={participants} />
     </section>
   );
 }
@@ -106,6 +132,8 @@ async function AdminContent({ params, searchParams }: AdminPageProps) {
   const shareMessage = groupInviteMessage(group.name, publicUrl);
   const exclusionPairs = listExclusionPairNames(group.exclusions, participants);
   const isNewGroup = query.novo === "1";
+  const emailSent = query.email === "1";
+  const participantOptions = participants.map(({ id, name }) => ({ id, name }));
   const AdminTitle = isNewGroup ? "h2" : "h1";
 
   return (
@@ -117,6 +145,7 @@ async function AdminContent({ params, searchParams }: AdminPageProps) {
           adminUrl={`${appUrl}${adminPath(token)}`}
           closeHref={adminPath(token)}
           focusAfterCloseId={ADMIN_TITLE_ID}
+          emailSent={emailSent}
         />
       )}
 
@@ -160,6 +189,13 @@ async function AdminContent({ params, searchParams }: AdminPageProps) {
             <CopyButton value={publicUrl} label="Copiar link" />
             <WhatsAppShareLink message={shareMessage} />
           </div>
+          <a
+            href={publicUrl}
+            className="tin-link-block gap-1.5 self-start text-[0.9375rem]"
+          >
+            Abrir o link e escolher meu nome
+            <ArrowIcon />
+          </a>
         </section>
       )}
 
@@ -169,12 +205,13 @@ async function AdminContent({ params, searchParams }: AdminPageProps) {
         minParticipants={MIN_PARTICIPANTS}
       />
 
-      <AddParticipantForm
-        token={token}
-        participants={participants.map(({ id, name }) => ({ id, name }))}
-      />
+      <AddParticipantForm token={token} participants={participantOptions} />
 
-      <ExclusionPairs pairs={exclusionPairs} />
+      <ExclusionPairs
+        token={token}
+        pairs={exclusionPairs}
+        participants={participantOptions}
+      />
 
       <AdminGroupForm
         key={group.budget ?? ""}

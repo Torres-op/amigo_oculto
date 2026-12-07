@@ -185,6 +185,39 @@ export const emailSchema = z
   .max(254, "Informe um e-mail válido.")
   .pipe(z.email("Informe um e-mail válido."));
 
+export const organizerEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, "Informe um e-mail válido.")
+  .refine(
+    (value) => value === "" || z.email().safeParse(value).success,
+    "Informe um e-mail válido ou deixe em branco.",
+  )
+  .transform((value) => value || null);
+
+const participantIdSchema = z
+  .string()
+  .trim()
+  .min(1, "Escolha as duas pessoas do par.")
+  .regex(/^[a-f0-9]{24}$/i, "Escolha uma pessoa da lista.");
+
+export const exclusionPairSchema = z
+  .object({
+    first: participantIdSchema,
+    second: participantIdSchema,
+  })
+  .refine((pair) => pair.first !== pair.second, {
+    message: "Escolha duas pessoas diferentes.",
+    path: ["second"],
+  });
+
+export const renameParticipantSchema = z.object({
+  name: participantNameSchema,
+});
+
+export type ExclusionPairInput = z.output<typeof exclusionPairSchema>;
+
 export const otpCodeSchema = z
   .string()
   .transform((value) => value.replace(/\D/g, ""))

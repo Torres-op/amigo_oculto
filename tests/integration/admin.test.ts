@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  addExclusionPair,
   addParticipantToDraw,
   findGroupByAdminToken,
   listAdminParticipants,
@@ -8,6 +9,7 @@ import {
   releaseParticipant,
   releaseParticipantReservation,
   removeParticipantFromDraw,
+  renameParticipant,
   updateGroupDetails,
   type AdminGroup,
 } from "@/lib/admin";
@@ -19,6 +21,7 @@ import { generateAdminToken } from "@/lib/tokens";
 import {
   addParticipantSchema,
   createGroupSchema,
+  exclusionPairSchema,
   groupDetailsSchema,
 } from "@/lib/validation";
 import { Group } from "@/models/Group";
@@ -525,4 +528,180 @@ describe.skipIf(!testUri)("admin panel with MongoDB", () => {
     expect((await redrawGroup(group, context)).status).toBe("draw_failed");
     expect((await snapshot(group.id)).receivers).toEqual(before.receivers);
   });
+
+  function respectsAll(
+    receivers: Map<string, string>,
+    exclusions: readonly (readonly [string, string])[],
+  ): boolean {
+    return exclusions.every(
+      ([first, second]) =>
+        receivers.get(first) !== second && receivers.get(second) !== first,
+    );
+  }
+
+  async function storedExclusions(): Promise<string[][]> {
+    const stored = await Group.findById(group.id).lean();
+
+    return (stored?.exclusions ?? []).map((pair) => pair.map(String));
+  }
+
+  it("adds a pair that the current draw already respects without changes", async () => {
+    await createGroup(["Ana", "Bruno", "Carla", "Davi", "Elisa", "Fabio"]);
+    await claimAll();
+
+    const before = await snapshot(group.id);
+    const anaId = before.names.get("Ana")!;
+    const giverOfAna = [...before.receivers].find(
+      ([, receiverId]) => receiverId === anaId,
+    )![0];
+    const otherId = [...before.receivers.keys()].find(
+      (id) =>
+        id !== anaId && id !== giverOfAna && id !== before.receivers.get(anaId),
+    )!;
+
+    const result = await addExclusionPair(
+      group,
+      exclusionPairSchema.parse({ first: anaId, second: otherId }),
+      context,
+    );
+
+    expect(result).toEqual({ status: "added", changed: 0, notified: 0 });
+    expect((await snapshot(group.id)).receivers).toEqual(before.receivers);
+    expect(sendEmailMock).not.toHaveBeenCalled();
+    expect(await storedExclusions()).toEqual([[anaId, otherId]]);
+  });
+
+  it("adds a pair that forces a change touching only the affected givers", async () => {
+    for (let run = 0; run < 10; run++) {
+      sendEmailMock.mockReset();
+      await createGroup(
+        ["Ana", "Bruno", "Carla", "Davi", "Elisa", "Fabio"],
+        [["Carla", "Davi"]],
+      );
+      await claimAll();
+
+      const before = await snapshot(group.id);
+      const anaId = before.names.get("Ana")!;
+      const receiverOfAna = before.receivers.get(anaId)!;
+      const result = await addExclusionPair(
+        group,
+        exclusionPairSchema.parse({ first: receiverOfAna, second: anaId }),
+        context,
+      );
+      const after = await snapshot(group.id);
+      const changed = changedGivers(before.receivers, after.receivers);
+      const emailsById = new Map(
+        [...after.names].map(([name, id]) => [id, `${name.toLowerCase()}@example.com`]),
+      );
+
+      await reloadGroup();
+
+      expect(result).toEqual({ status: "added", changed: 3, notified: 3 });
+      expect(changed).toHaveLength(3);
+      expect(isSingleCycle(after.receivers)).toBe(true);
+      expect(after.receivers.get(anaId)).not.toBe(receiverOfAna);
+      expect(after.receivers.get(receiverOfAna)).not.toBe(anaId);
+      expect(respectsAll(after.receivers, group.exclusions)).toBe(true);
+      expect(group.exclusions).toHaveLength(2);
+      expect(
+        sendEmailMock.mock.calls.map(([message]) => message.to).sort(),
+      ).toEqual(changed.map((id) => emailsById.get(id)).sort());
+    }
+  });
+
+  it("rejects a pair that makes the draw impossible and changes nothing", async () => {
+    await claimAll();
+
+    const before = await snapshot(group.id);
+    const exclusionsBefore = await storedExclusions();
+    const result = await addExclusionPair(
+      group,
+      exclusionPairSchema.parse({
+        first: before.names.get("Ana")!,
+        second: before.names.get("Carla")!,
+      }),
+      context,
+    );
+
+    expect(result).toEqual({ status: "impossible" });
+    expect((await snapshot(group.id)).receivers).toEqual(before.receivers);
+    expect(await storedExclusions()).toEqual(exclusionsBefore);
+    expect(sendEmailMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects repeated pairs and people outside the group", async () => {
+    const { names } = await snapshot(group.id);
+    const anaId = names.get("Ana")!;
+
+    expect(
+      await addExclusionPair(
+        group,
+        { first: names.get("Bruno")!, second: anaId },
+        context,
+      ),
+    ).toEqual({ status: "duplicate" });
+    expect(
+      await addExclusionPair(
+        group,
+        { first: anaId, second: "64b7f0c2a1b2c3d4e5f60718" },
+        context,
+      ),
+    ).toEqual({ status: "invalid_participant" });
+    expect(await storedExclusions()).toHaveLength(1);
+  });
+
+  it("renames a participant who has not entered without touching the draw", async () => {
+    const before = await snapshot(group.id);
+    const carlaId = before.names.get("Carla")!;
+
+    expect(await renameParticipant(group.id, carlaId, "Carla Maria")).toEqual({
+      status: "renamed",
+    });
+
+    const after = await snapshot(group.id);
+
+    expect(after.names.get("Carla Maria")).toBe(carlaId);
+    expect(after.receivers).toEqual(before.receivers);
+    expect(await renameParticipant(group.id, carlaId, "carla maria")).toEqual({
+      status: "renamed",
+    });
+  });
+
+  it("refuses to rename to a repeated name or after the person entered", async () => {
+    const { names } = await snapshot(group.id);
+    const anaId = names.get("Ana")!;
+    const brunoId = names.get("Bruno")!;
+    const carlaId = names.get("Carla")!;
+    const now = new Date();
+
+    expect(await renameParticipant(group.id, carlaId, " Davi ")).toEqual({
+      status: "duplicate_name",
+    });
+    expect(await renameParticipant(group.id, carlaId, "BRÚNO")).toEqual({
+      status: "duplicate_name",
+    });
+
+    await completeClaim(group.id, anaId, "ana@example.com");
+    await Participant.updateOne(
+      { _id: brunoId },
+      { $set: { pendingClaimUntil: new Date(now.getTime() + 600_000) } },
+    );
+
+    expect(await renameParticipant(group.id, anaId, "Ana Paula", now)).toEqual({
+      status: "not_editable",
+    });
+    expect(
+      await renameParticipant(group.id, brunoId, "Bruno Lima", now),
+    ).toEqual({ status: "not_editable" });
+    expect(await renameParticipant(group.id, "invalido", "Rosa")).toEqual({
+      status: "not_found",
+    });
+
+    const after = await snapshot(group.id);
+
+    expect(after.names.get("Ana")).toBe(anaId);
+    expect(after.names.get("Bruno")).toBe(brunoId);
+    expect(after.names.get("Carla")).toBe(carlaId);
+  });
 });
+

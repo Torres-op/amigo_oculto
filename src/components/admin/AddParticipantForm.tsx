@@ -118,7 +118,7 @@ export function AddParticipantForm({
         type="submit"
         disabled={isPending}
         aria-disabled={isPending}
-        className="tin-btn-primary w-full sm:w-auto sm:self-start"
+        className="tin-btn-secondary w-full sm:w-auto sm:self-start"
       >
         {isPending ? (
           <>

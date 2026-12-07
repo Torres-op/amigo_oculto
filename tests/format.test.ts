@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { accessCodeEmail, escapeHtml } from "@/lib/email-templates";
+import {
+  accessCodeEmail,
+  escapeHtml,
+  organizerLinkEmail,
+} from "@/lib/email-templates";
 import { compareNames, maskEmail } from "@/lib/format";
 import { emailSchema, otpCodeSchema } from "@/lib/validation";
 
@@ -58,5 +62,43 @@ describe("accessCodeEmail", () => {
     expect(message.html).toContain("Ana &amp; Bia");
     expect(message.text).toContain("123456");
     expect(message.subject).toContain("123456");
+  });
+});
+
+describe("organizerLinkEmail", () => {
+  const adminUrl =
+    "http://localhost:3000/admin/abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+  const publicUrl = "http://localhost:3000/g/los-torres-lustosa";
+
+  it("sends both links with the organizer subject", () => {
+    const message = organizerLinkEmail({
+      to: "lourdes@example.com",
+      groupName: "Los Torres Lustosa",
+      adminUrl,
+      publicUrl,
+    });
+
+    expect(message.to).toBe("lourdes@example.com");
+    expect(message.subject).toBe(
+      "Seu link de organizador do amigo secreto Los Torres Lustosa",
+    );
+    expect(message.html).toContain(`href="${adminUrl}"`);
+    expect(message.html).toContain(`href="${publicUrl}"`);
+    expect(message.text).toContain(adminUrl);
+    expect(message.text).toContain(publicUrl);
+  });
+
+  it("escapes the group name and links in the HTML", () => {
+    const message = organizerLinkEmail({
+      to: "lourdes@example.com",
+      groupName: "<script>alert(1)</script>",
+      adminUrl: `${adminUrl}"><img src=x>`,
+      publicUrl: `${publicUrl}?a=1&b=2`,
+    });
+
+    expect(message.html).not.toContain("<script>");
+    expect(message.html).not.toContain("<img src=x>");
+    expect(message.html).toContain(escapeHtml("<script>alert(1)</script>"));
+    expect(message.html).toContain(`${publicUrl}?a=1&amp;b=2`);
   });
 });

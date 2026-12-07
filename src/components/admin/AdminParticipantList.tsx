@@ -1,15 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import {
   releaseParticipantAction,
   releaseReservationAction,
   removeParticipantAction,
+  renameParticipantAction,
   type AdminFormState,
 } from "@/app/admin/[token]/actions";
+import { FieldError } from "@/components/FieldError";
 import { FormMessage } from "@/components/FormMessage";
 import type { AdminParticipant } from "@/lib/admin";
 import { Spinner } from "@/components/Spinner";
+import { MAX_PARTICIPANT_NAME_LENGTH } from "@/lib/validation";
 
 interface AdminParticipantListProps {
   token: string;
@@ -19,12 +29,19 @@ interface AdminParticipantListProps {
 
 type ConfirmationKind = "release" | "reservation" | "remove";
 
+type ActionKind = ConfirmationKind | "rename";
+
 type PendingConfirmation = {
   participantId: string;
-  kind: ConfirmationKind;
+  kind: ActionKind;
 } | null;
 
-type FocusRequest = "confirmation" | "result" | { trigger: string } | null;
+type FocusRequest =
+  | "confirmation"
+  | "rename"
+  | "result"
+  | { trigger: string }
+  | null;
 
 const CHIP_BASE =
   "inline-flex shrink-0 items-center gap-1 rounded-full border-2 py-0.5 pr-2.5 pl-1.5 text-[0.9375rem] font-semibold";
@@ -96,7 +113,7 @@ function StatusChip({ participant }: { participant: AdminParticipant }) {
 function confirmationText(kind: ConfirmationKind, name: string): string {
   switch (kind) {
     case "release":
-      return `Liberar o nome de ${name}? O nome volta para a lista, o e-mail, a sessão e a lista de desejos são apagados. O sorteio não muda.`;
+      return `Liberar o nome de ${name}? O e-mail e a lista de desejos de ${name} são apagados e ${name} vai precisar escolher o nome de novo. O sorteio não muda.`;
     case "reservation":
       return `Liberar a reserva de ${name}? Alguém começou a confirmar esse nome e ainda não terminou. O código enviado deixa de valer e o nome volta para a lista do link público.`;
     case "remove":
@@ -110,7 +127,7 @@ const CONFIRM_LABELS: Record<ConfirmationKind, string> = {
   remove: "Sim, remover",
 };
 
-function triggerKey(participantId: string, kind: ConfirmationKind): string {
+function triggerKey(participantId: string, kind: ActionKind): string {
   return `${participantId}:${kind}`;
 }
 
@@ -124,6 +141,9 @@ export function AdminParticipantList({
   const [isPending, startTransition] = useTransition();
   const triggersRef = useRef(new Map<string, HTMLButtonElement>());
   const confirmationRef = useRef<HTMLDivElement>(null);
+  const renameInputRef = useRef<HTMLInputElement>(null);
+  const [draftName, setDraftName] = useState("");
+  const [renameError, setRenameError] = useState("");
   const resultRef = useRef<HTMLDivElement>(null);
   const focusRequestRef = useRef<FocusRequest>(null);
   const canRemove = participants.length > minParticipants;
@@ -140,12 +160,14 @@ export function AdminParticipantList({
 
     if (request === "confirmation") {
       confirmationRef.current?.focus();
+    } else if (request === "rename") {
+      renameInputRef.current?.focus();
     } else if (request === "result") {
       resultRef.current?.focus();
     } else {
       triggersRef.current.get(request.trigger)?.focus();
     }
-  }, [confirmation, result]);
+  }, [confirmation, result, renameError]);
 
   function registerTrigger(key: string) {
     return (node: HTMLButtonElement | null) => {
@@ -161,6 +183,49 @@ export function AdminParticipantList({
     focusRequestRef.current = "confirmation";
     setResult({ status: "idle" });
     setConfirmation({ participantId, kind });
+  }
+
+  function startRename(participant: AdminParticipant) {
+    focusRequestRef.current = "rename";
+    setResult({ status: "idle" });
+    setDraftName(participant.name);
+    setRenameError("");
+    setConfirmation({ participantId: participant.id, kind: "rename" });
+  }
+
+  function submitRename(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!confirmation) {
+      return;
+    }
+
+    const { participantId } = confirmation;
+
+    startTransition(async () => {
+      const response = await renameParticipantAction(
+        token,
+        participantId,
+        draftName,
+      );
+
+      if (response.status === "error") {
+        focusRequestRef.current = "rename";
+        setRenameError(response.message);
+        return;
+      }
+
+      focusRequestRef.current = "result";
+      setResult(response);
+      setConfirmation(null);
+    });
+  }
+
+  function handleRenameKeyDown(event: KeyboardEvent<HTMLFormElement>) {
+    if (event.key === "Escape" && !isPending) {
+      event.preventDefault();
+      cancel();
+    }
   }
 
   function cancel() {
@@ -179,6 +244,10 @@ export function AdminParticipantList({
     }
 
     const { participantId, kind } = confirmation;
+
+    if (kind === "rename") {
+      return;
+    }
 
     startTransition(async () => {
       const response =
@@ -220,18 +289,23 @@ export function AdminParticipantList({
       <ul className="tin-list">
         {participants.map((participant) => {
           const isConfirming = confirmation?.participantId === participant.id;
+          const isRenaming = isConfirming && confirmation.kind === "rename";
           const canReleaseReservation =
             !participant.claimed && participant.reservationActive;
-          const hasActions =
-            participant.claimed || canReleaseReservation || canRemove;
+          const canRename =
+            !participant.claimed && !participant.reservationActive;
+          const hasSafeAction =
+            participant.claimed || canReleaseReservation || canRename;
+          const hasActions = hasSafeAction || canRemove;
           const textId = `confirmation-text-${participant.id}`;
+          const renameId = `rename-${participant.id}`;
 
           return (
             <li
               key={participant.id}
-              className="flex flex-col gap-3 py-2.5 pr-1.5 pl-4 sm:py-3"
+              className="flex flex-col gap-1 py-2.5 pr-1.5 pl-4 sm:gap-3 sm:py-3"
             >
-              <div className="flex items-start justify-between gap-2 sm:items-center sm:gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div className="flex min-w-0 flex-1 flex-col gap-1 py-1.5">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                     <p className="min-w-0 font-semibold break-words text-ink">
@@ -247,7 +321,7 @@ export function AdminParticipantList({
                 </div>
 
                 {!isConfirming && hasActions && (
-                  <div className="flex shrink-0 flex-col items-end sm:flex-row sm:items-center sm:gap-1">
+                  <div className="-ml-3 flex flex-wrap items-center sm:ml-0 sm:shrink-0 sm:justify-end">
                     {participant.claimed && (
                       <button
                         ref={registerTrigger(
@@ -274,6 +348,19 @@ export function AdminParticipantList({
                         Liberar reserva
                       </button>
                     )}
+                    {canRename && (
+                      <button
+                        ref={registerTrigger(
+                          triggerKey(participant.id, "rename"),
+                        )}
+                        type="button"
+                        onClick={() => startRename(participant)}
+                        aria-label={`Corrigir o nome de ${participant.name}`}
+                        className="tin-btn-quiet text-holly-deep"
+                      >
+                        Corrigir nome
+                      </button>
+                    )}
                     {canRemove && (
                       <button
                         ref={registerTrigger(
@@ -282,7 +369,7 @@ export function AdminParticipantList({
                         type="button"
                         onClick={() => confirm(participant.id, "remove")}
                         aria-label={`Remover ${participant.name}`}
-                        className="tin-btn-quiet text-berry"
+                        className={`tin-btn-quiet text-berry ${hasSafeAction ? "ml-4 sm:ml-2" : ""}`}
                       >
                         Remover
                       </button>
@@ -291,7 +378,74 @@ export function AdminParticipantList({
                 )}
               </div>
 
-              {isConfirming && (
+              {isRenaming && (
+                <form
+                  onSubmit={submitRename}
+                  onKeyDown={handleRenameKeyDown}
+                  aria-label={`Corrigir o nome de ${participant.name}`}
+                  className="mr-2.5 mb-1.5 flex flex-col gap-3 rounded-xl border-2 border-holly bg-parchment p-3.5"
+                  noValidate
+                >
+                  <div>
+                    <label htmlFor={renameId} className="tin-field-label">
+                      Nome correto
+                    </label>
+                    <input
+                      ref={renameInputRef}
+                      id={renameId}
+                      type="text"
+                      required
+                      maxLength={MAX_PARTICIPANT_NAME_LENGTH}
+                      value={draftName}
+                      onChange={(event) => {
+                        setDraftName(event.target.value);
+                        setRenameError("");
+                      }}
+                      aria-invalid={renameError ? true : undefined}
+                      aria-describedby={
+                        renameError
+                          ? `${renameId}-hint ${renameId}-error`
+                          : `${renameId}-hint`
+                      }
+                      className="tin-field-input mt-2"
+                    />
+                    <p
+                      id={`${renameId}-hint`}
+                      className="mt-2 text-[0.9375rem] text-pretty text-holly-deep"
+                    >
+                      É assim que o nome aparece no link da família. O sorteio
+                      não muda.
+                    </p>
+                    <FieldError id={`${renameId}-error`} message={renameError} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="submit"
+                      disabled={isPending}
+                      className="tin-btn min-h-11 bg-holly px-4 text-[0.9375rem] text-snow shadow-step hover:bg-holly-deep active:shadow-none disabled:translate-y-1 disabled:bg-holly-deep disabled:shadow-none"
+                    >
+                      {isPending ? (
+                        <>
+                          <Spinner />
+                          <span>Salvando...</span>
+                        </>
+                      ) : (
+                        "Salvar nome"
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cancel}
+                      disabled={isPending}
+                      className="tin-btn-quiet text-holly-deep disabled:cursor-not-allowed"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {isConfirming && !isRenaming && (
                 <div
                   ref={confirmationRef}
                   tabIndex={-1}
@@ -303,7 +457,10 @@ export function AdminParticipantList({
                     id={textId}
                     className="text-[0.9375rem] leading-normal text-pretty text-ink"
                   >
-                    {confirmationText(confirmation.kind, participant.name)}
+                    {confirmationText(
+                      confirmation.kind as ConfirmationKind,
+                      participant.name,
+                    )}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -318,7 +475,7 @@ export function AdminParticipantList({
                           <span>Aguarde...</span>
                         </>
                       ) : (
-                        CONFIRM_LABELS[confirmation.kind]
+                        CONFIRM_LABELS[confirmation.kind as ConfirmationKind]
                       )}
                     </button>
                     <button

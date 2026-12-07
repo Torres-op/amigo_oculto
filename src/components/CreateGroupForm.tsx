@@ -11,12 +11,15 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { createGroupAction, type CreateGroupState } from "@/app/criar/actions";
+import {
+  createGroupAction,
+  type CreateGroupFormField,
+  type CreateGroupState,
+} from "@/app/criar/actions";
 import { ErrorIcon, FieldError } from "@/components/FieldError";
 import { formatBudgetInput } from "@/lib/budget";
 import {
   MAX_GROUP_PARTICIPANTS,
-  type CreateGroupField,
   MAX_PARTICIPANT_NAME_LENGTH,
   MIN_GROUP_PARTICIPANTS,
   cleanName,
@@ -27,7 +30,7 @@ import { DRAFT_STORAGE_KEY } from "@/lib/draft";
 
 type ExclusionPair = [string, string];
 
-type ResolvedFields = Partial<Record<CreateGroupField, CreateGroupState>>;
+type ResolvedFields = Partial<Record<CreateGroupFormField, CreateGroupState>>;
 
 interface CreateGroupDraft {
   participants: string[];
@@ -41,6 +44,10 @@ const BULK_SEPARATOR = /[\n,;]+/;
 
 function pairKey([first, second]: ExclusionPair): string {
   return [normalizeName(first), normalizeName(second)].sort().join("\u0000");
+}
+
+function countLabel(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
 }
 
 function serializeDraft(draft: CreateGroupDraft): string {
@@ -212,6 +219,7 @@ function CreateGroupFormBody({
   const participantInputRef = useRef<HTMLInputElement>(null);
   const pairFirstRef = useRef<HTMLSelectElement>(null);
   const budgetRef = useRef<HTMLInputElement>(null);
+  const organizerEmailRef = useRef<HTMLInputElement>(null);
   const removeButtonsRef = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocusRef = useRef<string | null>(null);
   const savedDraftRef = useRef<string | null>(
@@ -261,11 +269,13 @@ function CreateGroupFormBody({
       (pairFirstRef.current ?? participantInputRef.current)?.focus();
     } else if (fieldErrors.budget) {
       budgetRef.current?.focus();
+    } else if (fieldErrors.organizerEmail) {
+      organizerEmailRef.current?.focus();
     }
   }, [state]);
 
   const submittedErrors = state.status === "error" ? state.fieldErrors : {};
-  const errorFields = Object.keys(submittedErrors) as CreateGroupField[];
+  const errorFields = Object.keys(submittedErrors) as CreateGroupFormField[];
   const fieldErrors = Object.fromEntries(
     errorFields
       .filter((field) => resolved[field] !== state)
@@ -278,7 +288,15 @@ function CreateGroupFormBody({
     (errorFields.length === 0 ||
       errorFields.some((field) => resolved[field] !== state));
 
-  function markResolved(field: CreateGroupField) {
+  const drawSummary = [
+    countLabel(participants.length, "participante", "participantes"),
+    exclusions.length === 0
+      ? "nenhum par"
+      : countLabel(exclusions.length, "par", "pares"),
+    budget || "sem valor sugerido",
+  ].join(" · ");
+
+  function markResolved(field: CreateGroupFormField) {
     setResolved((current) => ({ ...current, [field]: state }));
   }
 
@@ -824,7 +842,70 @@ function CreateGroupFormBody({
           </div>
         </section>
 
+        <section
+          className="flex flex-col gap-5 border-t-2 border-biscuit pt-8"
+          aria-labelledby="organizer-email-title"
+        >
+          <h2
+            id="organizer-email-title"
+            className="text-2xl font-semibold text-balance text-holly"
+          >
+            Link de organizador
+          </h2>
+
+          <div>
+            <label htmlFor="organizerEmail" className="tin-field-label">
+              Seu e-mail{" "}
+              <span className="font-normal text-holly-deep">
+                (para receber o link de organizador)
+              </span>
+            </label>
+            <input
+              ref={organizerEmailRef}
+              id="organizerEmail"
+              name="organizerEmail"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={254}
+              placeholder="voce@exemplo.com"
+              onChange={() => markResolved("organizerEmail")}
+              aria-invalid={fieldErrors.organizerEmail ? true : undefined}
+              aria-describedby={
+                fieldErrors.organizerEmail
+                  ? "organizerEmail-hint organizerEmail-error"
+                  : "organizerEmail-hint"
+              }
+              className="tin-field-input mt-2"
+            />
+            <p
+              id="organizerEmail-hint"
+              className="mt-2 text-[0.9375rem] text-pretty text-holly-deep"
+            >
+              Opcional. Usamos só para mandar o link agora, e o e-mail não fica
+              guardado.
+            </p>
+            <FieldError
+              id="organizerEmail-error"
+              message={fieldErrors.organizerEmail}
+            />
+          </div>
+        </section>
+
         <div className="flex flex-col gap-5 border-t-2 border-biscuit pt-8">
+          {participants.length > 0 && (
+            <div>
+              <p className="font-semibold text-ink tabular-nums">
+                {drawSummary}
+              </p>
+              <p className="mt-1 text-[0.9375rem] text-pretty text-holly-deep">
+                Os nomes aparecem assim no link da família.
+              </p>
+            </div>
+          )}
+
           {showSummary && state.status === "error" && (
             <p role="alert" className="tin-alert">
               <ErrorIcon className="mt-px size-5" />

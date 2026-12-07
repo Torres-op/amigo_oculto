@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { Types } from "mongoose";
 import { cache } from "react";
 import { connectToDatabase } from "@/lib/db";
@@ -18,6 +19,7 @@ import {
   adminTokenSchema,
   normalizeName,
   type AddParticipantInput,
+  type ExclusionPairInput,
   type GroupDetailsInput,
 } from "@/lib/validation";
 import { Group } from "@/models/Group";
@@ -64,6 +66,19 @@ export type RemoveParticipantResult =
   | { status: "not_found" }
   | { status: "draw_failed"; message: string }
   | { status: "conflict" };
+
+export type AddExclusionResult =
+  | { status: "added"; changed: number; notified: number }
+  | { status: "invalid_participant" }
+  | { status: "duplicate" }
+  | { status: "impossible" }
+  | { status: "conflict" };
+
+export type RenameParticipantResult =
+  | { status: "renamed" }
+  | { status: "not_found" }
+  | { status: "not_editable" }
+  | { status: "duplicate_name" };
 
 export type RedrawResult =
   | { status: "redrawn"; changed: number; notified: number }
@@ -489,4 +504,220 @@ export async function redrawGroup(
   const notified = await notifyDrawChanged(group.id, changedIds, context);
 
   return { status: "redrawn", changed: changedIds.length, notified };
+}
+
+function relocateOnce(
+  assignments: ReadonlyMap<string, string>,
+  movedId: string,
+  exclusions: readonly Exclusion[],
+): Map<string, string> | null {
+  try {
+    const removal = removeFromCycle(assignments, movedId, exclusions);
+
+    if (removal.warning) {
+      return null;
+    }
+
+    const { assignments: next } = insertIntoCycle(
+      removal.assignments,
+      movedId,
+      exclusions,
+    );
+
+    return next;
+  } catch (error) {
+    if (error instanceof DrawError) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+function fixDrawForExclusion(
+  assignments: ReadonlyMap<string, string>,
+  [firstId, secondId]: Exclusion,
+  exclusions: readonly Exclusion[],
+): Map<string, string> | null {
+  const firstGivesSecond = assignments.get(firstId) === secondId;
+
+  if (!firstGivesSecond && assignments.get(secondId) !== firstId) {
+    return new Map(assignments);
+  }
+
+  const giverId = firstGivesSecond ? firstId : secondId;
+  const receiverId = giverId === firstId ? secondId : firstId;
+  const candidates =
+    randomInt(0, 2) === 0 ? [giverId, receiverId] : [receiverId, giverId];
+
+  for (const movedId of candidates) {
+    const next = relocateOnce(assignments, movedId, exclusions);
+
+    if (next) {
+      return next;
+    }
+  }
+
+  try {
+    return drawCycle([...assignments.keys()], exclusions);
+  } catch (error) {
+    if (error instanceof DrawError) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+export async function addExclusionPair(
+  group: AdminGroup,
+  { first, second }: ExclusionPairInput,
+  context: DrawNotificationContext,
+): Promise<AddExclusionResult> {
+  await connectToDatabase();
+
+  const links = await loadParticipantLinks(group.id);
+  const ids = new Set(links.map((link) => link.id));
+
+  if (!ids.has(first) || !ids.has(second) || first === second) {
+    return { status: "invalid_participant" };
+  }
+
+  const pairKey = [first, second].sort().join(":");
+
+  if (
+    group.exclusions.some((pair) => [...pair].sort().join(":") === pairKey)
+  ) {
+    return { status: "duplicate" };
+  }
+
+  const pair: Exclusion = [first, second];
+  const exclusions = [...group.exclusions, pair];
+  const current = toAssignments(links);
+  const next = fixDrawForExclusion(current, pair, exclusions);
+
+  if (!next) {
+    return { status: "impossible" };
+  }
+
+  const changed = links.filter(
+    (link) => link.receiverId !== next.get(link.id),
+  );
+
+  if (changed.length > 0) {
+    const result = await Participant.bulkWrite(
+      changed.map((link) => ({
+        updateOne: {
+          filter: {
+            _id: new Types.ObjectId(link.id),
+            groupId: group.id,
+            receiverId: link.receiverId
+              ? new Types.ObjectId(link.receiverId)
+              : null,
+          },
+          update: {
+            $set: { receiverId: new Types.ObjectId(next.get(link.id)) },
+          },
+        },
+      })),
+    );
+
+    if (result.matchedCount !== changed.length) {
+      await Participant.bulkWrite(
+        changed.map((link) => ({
+          updateOne: {
+            filter: {
+              _id: new Types.ObjectId(link.id),
+              groupId: group.id,
+              receiverId: new Types.ObjectId(next.get(link.id)),
+            },
+            update: {
+              $set: {
+                receiverId: link.receiverId
+                  ? new Types.ObjectId(link.receiverId)
+                  : null,
+              },
+            },
+          },
+        })),
+      );
+
+      return { status: "conflict" };
+    }
+  }
+
+  await Group.updateOne(
+    { _id: group.id },
+    { $push: { exclusions: toObjectIdPairs([pair])[0] } },
+  );
+
+  const notified = await notifyDrawChanged(
+    group.id,
+    changed.map((link) => link.id),
+    context,
+  );
+
+  return { status: "added", changed: changed.length, notified };
+}
+
+export async function renameParticipant(
+  groupId: string,
+  participantId: string,
+  name: string,
+  now: Date = new Date(),
+): Promise<RenameParticipantResult> {
+  if (!isValidObjectId(participantId)) {
+    return { status: "not_found" };
+  }
+
+  await connectToDatabase();
+
+  const participants = await Participant.find({ groupId })
+    .select("name claimed pendingClaimUntil")
+    .lean();
+  const target = participants.find(
+    (participant) => participant._id.toString() === participantId,
+  );
+
+  if (!target) {
+    return { status: "not_found" };
+  }
+
+  const reserved =
+    target.pendingClaimUntil != null &&
+    target.pendingClaimUntil.getTime() > now.getTime();
+
+  if (target.claimed || reserved) {
+    return { status: "not_editable" };
+  }
+
+  const key = normalizeName(name);
+
+  if (
+    participants.some(
+      (participant) =>
+        participant._id.toString() !== participantId &&
+        normalizeName(participant.name) === key,
+    )
+  ) {
+    return { status: "duplicate_name" };
+  }
+
+  const result = await Participant.updateOne(
+    {
+      _id: participantId,
+      groupId,
+      claimed: false,
+      $or: [
+        { pendingClaimUntil: null },
+        { pendingClaimUntil: { $lte: now } },
+      ],
+    },
+    { $set: { name } },
+    { runValidators: true },
+  );
+
+  return result.matchedCount === 1
+    ? { status: "renamed" }
+    : { status: "not_editable" };
 }
