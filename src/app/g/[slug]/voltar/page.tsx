@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { LoadingCard, PageShell } from "@/components/PageShell";
 import { ReturnForm } from "@/components/ReturnForm";
@@ -13,6 +14,8 @@ type ReturnPageProps = PageProps<"/g/[slug]/voltar">;
 
 async function ReturnContent({ params }: Pick<ReturnPageProps, "params">) {
   const { slug } = await params;
+  await connection();
+
   const group = await findGroupBySlug(slug);
 
   if (!group) {

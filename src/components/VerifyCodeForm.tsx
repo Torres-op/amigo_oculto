@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   resendCodeAction,
   verifyCodeAction,
@@ -31,21 +31,25 @@ export function VerifyCodeForm({
     resendCodeAction.bind(null, slug),
     initialState,
   );
+  const [code, setCode] = useState("");
 
   return (
-    <section className="flex flex-col gap-6" aria-labelledby="verify-title">
-      <header className="text-center">
-        <h1 id="verify-title" className="text-3xl font-bold text-wine">
+    <section className="flex flex-col gap-8" aria-labelledby="verify-title">
+      <header className="flex flex-col items-center gap-3 text-center">
+        <h1
+          id="verify-title"
+          className="text-3xl font-semibold text-balance text-berry sm:text-4xl"
+        >
           Digite o código
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-foreground/80">
+        <p className="max-w-[32rem] text-[1.0625rem] leading-relaxed text-pretty break-words text-holly-deep">
           {description}
         </p>
       </header>
 
-      <form action={verifyAction} className="card flex flex-col gap-4">
+      <form action={verifyAction} className="flex flex-col gap-5">
         <div>
-          <label htmlFor="code" className="field-label">
+          <label htmlFor="code" className="tin-field-label">
             Código de 6 números
           </label>
           <input
@@ -54,13 +58,21 @@ export function VerifyCodeForm({
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
-            pattern="[0-9]*"
-            maxLength={7}
+            enterKeyHint="done"
+            pattern="[0-9]{6}"
             required
             placeholder="000000"
-            className="field-input mt-2 text-center font-mono text-2xl tracking-[0.5em]"
+            value={code}
+            onChange={(event) =>
+              setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+            aria-describedby="code-hint"
+            className="tin-field-input mt-2 min-h-16 text-center indent-[0.4em] text-3xl font-semibold tracking-[0.4em] tabular-nums placeholder:font-normal"
           />
-          <p className="mt-2 text-sm text-foreground/70">
+          <p
+            id="code-hint"
+            className="mt-2 text-[0.9375rem] leading-normal text-pretty text-holly-deep"
+          >
             O código vale por 10 minutos. Confira também a caixa de spam.
           </p>
         </div>
@@ -70,14 +82,20 @@ export function VerifyCodeForm({
         <SubmitButton pendingLabel="Conferindo...">Entrar</SubmitButton>
       </form>
 
-      <form action={resendAction} className="flex flex-col gap-3">
+      <form
+        action={resendAction}
+        className="flex flex-col gap-4 border-t-2 border-biscuit pt-8"
+      >
         <FormMessage state={resendState} />
-        <SubmitButton pendingLabel="Enviando..." className="btn-secondary w-full">
+        <SubmitButton
+          pendingLabel="Enviando..."
+          className="tin-btn-secondary w-full"
+        >
           Reenviar código
         </SubmitButton>
         <Link
           href={restartHref}
-          className="self-center text-sm font-semibold text-wine underline underline-offset-4"
+          className="tin-link self-center text-[0.9375rem]"
         >
           Usar outro e-mail
         </Link>

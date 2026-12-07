@@ -28,26 +28,30 @@ export function ClaimForm({
   );
 
   return (
-    <section className="flex flex-col gap-6" aria-labelledby="claim-title">
-      <div className="card border-gold/60 bg-gold-soft/40 text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-gold-dark">
-          Confirme quem é você
-        </p>
-        <h1 id="claim-title" className="mt-3 text-3xl font-bold text-wine">
+    <section className="flex flex-col gap-8" aria-labelledby="claim-title">
+      <div className="tin-panel-alert flex flex-col items-center gap-3 px-5 py-7 text-center sm:px-8 sm:py-9">
+        <h1
+          id="claim-title"
+          className="text-4xl font-semibold text-balance break-words text-berry sm:text-5xl"
+        >
           Você é {participantName}?
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-foreground/80">
+        <p className="max-w-[30rem] text-[1.0625rem] leading-relaxed text-pretty text-ink">
           Depois de confirmar, você verá quem tirou e esse nome sai da lista.
-          Só continue se você for mesmo <strong>{participantName}</strong>.
+          Só continue se você for mesmo{" "}
+          <strong className="text-berry">{participantName}</strong>.
         </p>
       </div>
 
-      <form action={formAction} className="card flex flex-col gap-4">
+      <form action={formAction} className="flex flex-col gap-5">
         <div>
-          <label htmlFor="email" className="field-label">
+          <label htmlFor="email" className="tin-field-label">
             Seu e-mail
           </label>
-          <p className="mt-1 text-sm text-foreground/70">
+          <p
+            id="email-hint"
+            className="mt-1 text-[0.9375rem] leading-normal text-pretty text-holly-deep"
+          >
             Vamos enviar um código de 6 números para confirmar. Use um e-mail
             que você acessa no celular.
           </p>
@@ -59,18 +63,21 @@ export function ClaimForm({
             autoComplete="email"
             required
             placeholder="voce@exemplo.com"
-            className="field-input mt-3"
+            aria-describedby="email-hint"
+            className="tin-field-input mt-3"
           />
         </div>
 
         <FormMessage state={state} />
 
-        <SubmitButton pendingLabel="Enviando código...">
-          Sim, sou {participantName}
-        </SubmitButton>
-        <Link href={`/g/${slug}`} className="btn-secondary">
-          Não sou eu, voltar
-        </Link>
+        <div className="flex flex-col gap-4 pt-1">
+          <SubmitButton pendingLabel="Enviando código...">
+            Sim, sou {participantName}
+          </SubmitButton>
+          <Link href={`/g/${slug}`} className="tin-btn-secondary w-full">
+            Não sou eu, voltar
+          </Link>
+        </div>
       </form>
     </section>
   );

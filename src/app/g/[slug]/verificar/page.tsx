@@ -34,10 +34,13 @@ async function VerifyContent({ params }: Pick<VerifyPageProps, "params">) {
         title="Nenhum código pendente"
         actions={
           <>
-            <Link href={basePath} className="btn-primary">
+            <Link href={basePath} className="tin-btn-primary w-full">
               Escolher meu nome
             </Link>
-            <Link href={`${basePath}/voltar`} className="btn-secondary">
+            <Link
+              href={`${basePath}/voltar`}
+              className="tin-btn-secondary w-full"
+            >
               Já escolhi meu nome
             </Link>
           </>

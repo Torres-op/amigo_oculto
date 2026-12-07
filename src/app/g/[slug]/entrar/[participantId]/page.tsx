@@ -34,10 +34,13 @@ async function ClaimContent({ params }: Pick<ClaimPageProps, "params">) {
   const basePath = publicGroupPath(group.slug);
   const backLinks = (
     <>
-      <Link href={basePath} className="btn-primary">
+      <Link href={basePath} className="tin-btn-primary w-full">
         Ver nomes disponíveis
       </Link>
-      <Link href={`${basePath}/voltar`} className="btn-secondary">
+      <Link
+        href={`${basePath}/voltar`}
+        className="tin-btn-secondary w-full"
+      >
         Já escolhi meu nome
       </Link>
     </>
@@ -48,7 +51,7 @@ async function ClaimContent({ params }: Pick<ClaimPageProps, "params">) {
       <NoticeCard title="Esse nome já foi escolhido" actions={backLinks}>
         <p>
           <strong>{participant.name}</strong> já confirmou a participação. Se
-          for você, entre pelo botão &quot;Já escolhi meu nome&quot;.
+          for você, entre pelo botão “Já escolhi meu nome”.
         </p>
       </NoticeCard>
     );
