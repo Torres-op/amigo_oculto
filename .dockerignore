@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+coverage
+.vercel
+.env*
+!.env.example
+npm-debug.log*
+Dockerfile
+docker-compose.yml
+.dockerignore
+*.tsbuildinfo
+next-env.d.ts
